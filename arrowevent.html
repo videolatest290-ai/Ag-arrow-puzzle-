@@ -1,891 +1,362 @@
-
-<!-- AG Cube Blast: Luxury New Year 2027 Special Event Embed Snippet (Pure CSS + HTML with Falling 3D Cube-Blast Shapes & Racing Neon-Gold Border) -->
+AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
+  Paste this whole snippet inside your event modal (the element with id="event-modal").
+  Quick edits:
+    - Game name ........ "AG ARROW PUZZLE"  (.rz-pill-text)
+    - Event title ...... "NEW YEAR" / "SPECIAL EVENT"  (.rz-title-main / .rz-title-sub)
+    - Rewards .......... .rz-grid  (#1 Grand Prize, #2 Mega Bonus, #3 Gift Pack)
+    - Arrow speed ...... dur="..." on the <animate> / <animateMotion> tags (bigger = slower)
+-->
 <style>
-  /* 1. Racing Neon-Gold & Magenta Laser Border Orbit */
-  @keyframes nyBorderSpin {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600;700;800&display=swap');
+
+  @keyframes rzSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes rzTwinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+  @keyframes rzFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes rzShimmer {
+    0% { transform: translateX(-140%) skewX(-25deg); }
+    55%, 100% { transform: translateX(380%) skewX(-25deg); }
   }
 
-  /* 2. Real Cube-Blast 3D Block Shapes Falling Smoothly From Top & Clearing at Bottom */
-  @keyframes nyBlockFall {
-    0%   { transform: translateY(-95px) scale(0.95); opacity: 0; }
-    8%   { opacity: 0.92; }
-    78%  { transform: translateY(395px) scale(1); opacity: 0.92; filter: brightness(1); }
-    86%  { transform: translateY(418px) scale(1.14); opacity: 1; filter: brightness(2); }
-    95%  { transform: translateY(426px) scale(1.34); opacity: 0; filter: brightness(2.4); }
-    100% { transform: translateY(426px) scale(0); opacity: 0; }
-  }
-
-  /* 3. Bottom Row-Clear Neon Flash Synced With Landing Blocks */
-  @keyframes nyBottomClear {
-    0%, 76% { opacity: 0; transform: scaleX(0.35); }
-    86%     { opacity: 0.92; transform: scaleX(1); }
-    96%     { opacity: 0; transform: scaleX(1.06); }
-    100%    { opacity: 0; }
-  }
-
-  /* 4. Existing Luxury Banner Animations */
-  @keyframes nyBurst {
-    0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.78; }
-    50%      { transform: scale(1.08) rotate(8deg); opacity: 1; }
-  }
-  @keyframes nyFloatCube {
-    0%, 100% { transform: translateY(0px) rotate(-6deg); }
-    50%      { transform: translateY(-6px) rotate(6deg); }
-  }
-  @keyframes nyTwinkle {
-    0%, 100% { opacity: 0.2; transform: scale(0.7); }
-    50%      { opacity: 1; transform: scale(1.3); }
-  }
-  @keyframes nyConfetti {
-    0%   { transform: translateY(-10px) rotate(0deg); opacity: 0; }
-    18%  { opacity: 0.9; }
-    82%  { opacity: 0.75; }
-    100% { transform: translateY(155px) rotate(260deg); opacity: 0; }
-  }
-  @keyframes nyShimmer {
-    0%   { transform: translateX(-160%) skewX(-24deg); }
-    100% { transform: translateX(360%) skewX(-24deg); }
-  }
-  @keyframes nyGoldHalo {
-    0%, 100% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-    50%      { box-shadow: 0 0 24px rgba(251, 191, 36, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
-  }
-  @keyframes nyLivePulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: 0.45; transform: scale(1.35); }
-  }
-  @keyframes nyTitlePop {
-    0%, 100% {
-      transform: scale(0.9) translateZ(-16px);
-      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.35));
-    }
-    50% {
-      transform: scale(1.14) translateZ(20px);
-      filter: drop-shadow(0 6px 18px rgba(253, 224, 71, 0.9));
-    }
-  }
-
-  /* Scoped Reset */
-  .ny-wrap,
-  .ny-wrap * {
+  .rz-card {
+    --gold-1: #f8e7a8;
+    --gold-2: #e2b94f;
+    --gold-3: #a8741a;
+    --ice: #c7d2fe;
+    --ink: #1b1305;
+    position: relative;
     box-sizing: border-box;
-  }
-
-  /* Outer Animated Neon-Gold Border Wrapper */
-  .ny-wrap {
-    position: relative;
-    width: 100%;
-    max-width: 368px;
-    margin: 0 auto;
-    padding: 2px;
-    border-radius: 22px;
-    overflow: hidden;
-    background: rgba(253, 224, 71, 0.28);
-    box-shadow:
-      0 20px 48px rgba(10, 2, 22, 0.82),
-      0 0 36px rgba(236, 72, 153, 0.24),
-      0 0 26px rgba(251, 191, 36, 0.2);
-  }
-
-  /* Rotating Dual Comet Border Beam */
-  .ny-wrap::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 650px;
-    height: 650px;
-    margin: -325px 0 0 -325px;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      transparent 48deg,
-      #f59e0b 78deg,
-      #fef08a 94deg,
-      #ffffff 100deg,
-      transparent 118deg,
-      transparent 225deg,
-      #06b6d4 256deg,
-      #ec4899 278deg,
-      #f9a8d4 286deg,
-      transparent 304deg
-    );
-    animation: nyBorderSpin 4s linear infinite;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  /* Main Compact Popup Container */
-  .ny-card {
-    position: relative;
-    z-index: 1;
-    width: 100%;
     border-radius: 20px;
-    background:
-      radial-gradient(ellipse 88% 44% at 50% 0%, rgba(251, 191, 36, 0.34) 0%, transparent 72%),
-      radial-gradient(circle at 12% 86%, rgba(236, 72, 153, 0.28) 0%, transparent 52%),
-      radial-gradient(circle at 88% 78%, rgba(139, 92, 246, 0.28) 0%, transparent 52%),
-      linear-gradient(180deg, #1b0731 0%, #2f0e4f 48%, #12041f 100%);
     overflow: hidden;
-    padding: 16px 15px 14px;
+    padding: 20px 16px 18px;
     text-align: center;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  }
-
-  /* Inner Subtle Hairline Gold Frame */
-  .ny-frame {
-    position: absolute;
-    inset: 5px;
-    border-radius: 15px;
-    border: 1px solid rgba(253, 224, 71, 0.16);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Soft Top Spotlight Rays */
-  .ny-rays {
-    position: absolute;
-    top: -85px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 350px;
-    height: 210px;
-    background: repeating-conic-gradient(
-      from 0deg,
-      rgba(254, 240, 138, 0.065) 0deg 9deg,
-      transparent 9deg 22deg
-    );
-    mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 68%);
-    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 68%);
-    pointer-events: none;
-  }
-
-  /* Delicate Golden Sparkle Grid */
-  .ny-pattern {
-    position: absolute;
-    inset: 0;
-    opacity: 0.055;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 6l2 14 14 2-14 2-2 14-2-14-14-2 14-2z' fill='%23fde68a'/%3E%3C/svg%3E");
-  }
-
-  /* Live Falling 3D Cube-Blast Shapes Stage */
-  .ny-fx-stage {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* 3D Glossy Mini Cube Unit (builds real Block-Blast shapes) */
-  .ny-piece {
-    position: absolute;
-    top: 0;
-    display: grid;
-    gap: 2.5px;
-    will-change: transform, opacity;
-  }
-  .ny-piece::before {
-    content: "";
-    position: absolute;
-    left: 15%;
-    right: 15%;
-    bottom: 92%;
-    height: 36px;
-    background: linear-gradient(180deg, transparent 0%, var(--c-glow) 100%);
-    opacity: 0.34;
-    filter: blur(5px);
-    pointer-events: none;
-  }
-  .ny-piece i {
-    display: block;
-    width: 14px;
-    height: 14px;
-    border-radius: 3.5px;
-    background: linear-gradient(135deg, var(--c-hi) 0%, var(--c-main) 65%, var(--c-lo) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.58);
-    box-shadow:
-      0 0 11px var(--c-glow),
-      inset 0 2px 2px rgba(255, 255, 255, 0.5),
-      inset 0 -2px 2px rgba(0, 0, 0, 0.3);
-  }
-  .ny-piece i.empty {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-  }
-
-  /* 7 Continuous Top-to-Bottom Falling Cube-Blast Shapes */
-  /* Shape 1: 2x2 Electric Cyan Square (Far Left) */
-  .ny-p1 {
-    left: 4%;
-    grid-template-columns: repeat(2, 14px);
-    --c-hi: #a5f3fc;
-    --c-main: #06b6d4;
-    --c-lo: #0e7490;
-    --c-glow: rgba(34, 211, 238, 0.78);
-    animation: nyBlockFall 4.6s linear infinite;
-    animation-delay: -0.4s;
-  }
-
-  /* Shape 2: 3-Block Vertical Gold Bar (Far Right) */
-  .ny-p2 {
-    right: 4.5%;
-    grid-template-columns: 14px;
-    --c-hi: #fef08a;
-    --c-main: #f59e0b;
-    --c-lo: #b45309;
-    --c-glow: rgba(251, 191, 36, 0.82);
-    animation: nyBlockFall 5.0s linear infinite;
-    animation-delay: -2.1s;
-  }
-
-  /* Shape 3: L-Shape Neon Magenta Piece (Left-Mid) */
-  .ny-p3 {
-    left: 18%;
-    grid-template-columns: repeat(2, 14px);
-    --c-hi: #fbcfe8;
-    --c-main: #ec4899;
-    --c-lo: #9d174d;
-    --c-glow: rgba(236, 72, 153, 0.76);
-    animation: nyBlockFall 5.4s linear infinite;
-    animation-delay: -3.6s;
-  }
-
-  /* Shape 4: T-Shape Emerald Green Piece (Right-Mid) */
-  .ny-p4 {
-    right: 17%;
-    grid-template-columns: repeat(3, 14px);
-    --c-hi: #86efac;
-    --c-main: #10b981;
-    --c-lo: #047857;
-    --c-glow: rgba(16, 185, 129, 0.78);
-    animation: nyBlockFall 4.9s linear infinite;
-    animation-delay: -1.3s;
-  }
-
-  /* Shape 5: 3-Block Horizontal Violet Bar (Center-Left) */
-  .ny-p5 {
-    left: 36%;
-    grid-template-columns: repeat(3, 14px);
-    --c-hi: #e9d5ff;
-    --c-main: #a855f7;
-    --c-lo: #6b21a8;
-    --c-glow: rgba(168, 85, 247, 0.78);
-    animation: nyBlockFall 5.8s linear infinite;
-    animation-delay: -4.5s;
-  }
-
-  /* Shape 6: 2-Block Vertical Sky-Blue Bar (Center-Right) */
-  .ny-p6 {
-    right: 34%;
-    grid-template-columns: 14px;
-    --c-hi: #bae6fd;
-    --c-main: #38bdf8;
-    --c-lo: #0369a1;
-    --c-glow: rgba(56, 189, 248, 0.78);
-    animation: nyBlockFall 4.3s linear infinite;
-    animation-delay: -2.9s;
-  }
-
-  /* Shape 7: Z-Shape Fiery Orange Piece (Center) */
-  .ny-p7 {
-    left: 48%;
-    grid-template-columns: repeat(3, 14px);
-    --c-hi: #fed7aa;
-    --c-main: #f97316;
-    --c-lo: #c2410c;
-    --c-glow: rgba(249, 115, 22, 0.78);
-    animation: nyBlockFall 5.2s linear infinite;
-    animation-delay: -0.9s;
-  }
-
-  /* Soft Neon Line-Clear Glow Along Bottom Edge */
-  .ny-clear-bar {
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 8px;
-    height: 3px;
-    border-radius: 99px;
-    background: linear-gradient(90deg, transparent, #22d3ee 25%, #fde047 50%, #ec4899 75%, transparent);
-    box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 0 28px rgba(34, 211, 238, 0.65);
-    animation: nyBottomClear 4.6s ease-out infinite;
-    animation-delay: -0.4s;
-  }
-
-  /* Falling Champagne & Pink Confetti */
-  .ny-confetti {
-    position: absolute;
-    top: -10px;
-    width: 4px;
-    height: 8px;
-    border-radius: 2px;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyConfetti 4.4s linear infinite;
-  }
-
-  /* Twinkling Starlight Dots */
-  .ny-spark {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyTwinkle 2.6s ease-in-out infinite;
-  }
-
-  /* Corner Fireworks & Floating Game Cubes */
-  .ny-fw-left {
-    position: absolute;
-    top: 10px;
-    left: 11px;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyBurst 3.8s ease-in-out infinite;
-  }
-  .ny-fw-right {
-    position: absolute;
-    top: 10px;
-    right: 11px;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyBurst 4.2s ease-in-out infinite 0.7s;
-  }
-  .ny-cube-left {
-    position: absolute;
-    top: 96px;
-    left: 10px;
-    opacity: 0.55;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyFloatCube 4.2s ease-in-out infinite;
-  }
-  .ny-cube-right {
-    position: absolute;
-    top: 92px;
-    right: 10px;
-    opacity: 0.55;
-    pointer-events: none;
-    z-index: 2;
-    animation: nyFloatCube 4.6s ease-in-out infinite 1.1s;
-  }
-
-  /* Main Foreground Content */
-  .ny-content {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  /* Brand Pill: AG CUBE BLAST + 2027 (Highlighted) */
-  .ny-brand-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4.5px 5px 4.5px 12px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(251, 191, 36, 0.28) 0%, rgba(36, 10, 62, 0.94) 50%, rgba(236, 72, 153, 0.3) 100%);
-    border: 1.5px solid rgba(253, 224, 71, 0.88);
-    box-shadow:
-      0 0 18px rgba(251, 191, 36, 0.44),
-      0 4px 14px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.34);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .ny-brand-name {
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: linear-gradient(90deg, #ffffff 0%, #fef08a 45%, #fde047 75%, #f9a8d4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.65));
-  }
-  .ny-year-chip {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-    color: #1b0731;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.7px;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
-  }
-
-  /* Live Event Micro-Tag */
-  .ny-live-tag {
-    margin-top: 9px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 2.1px;
-    text-transform: uppercase;
-    color: #f9a8d4;
-  }
-  .ny-live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #f472b6;
-    box-shadow: 0 0 8px #ec4899;
-    animation: nyLivePulse 1.8s ease-in-out infinite;
-  }
-
-  /* Stacked Luxury Event Title */
-  .ny-title-wrap {
-    margin-top: 4px;
-    line-height: 1;
-    perspective: 360px;
-  }
-  .ny-title-main {
-    display: inline-block;
-    margin: 0;
-    padding: 2px 6px;
-    font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 88%, #b45309 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    transform-origin: center center;
-    will-change: transform, filter;
-    animation: nyTitlePop 1.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
-  .ny-title-sub {
-    margin-top: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: #fde68a;
-  }
-  .ny-line {
-    width: 24px;
-    height: 1.5px;
-    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85));
-  }
-  .ny-line.right {
-    background: linear-gradient(270deg, transparent, rgba(251, 191, 36, 0.85));
-  }
-
-  /* Concise Tagline */
-  .ny-tagline {
-    margin: 6px 0 0;
-    font-size: 11px;
-    font-weight: 500;
-    color: rgba(226, 232, 240, 0.88);
-    line-height: 1.35;
-    max-width: 295px;
-    text-shadow: 0 1px 6px rgba(10, 2, 22, 0.7);
-  }
-
-  /* Frosted Glass Dashboard Rewards Panel */
-  .ny-panel {
-    margin-top: 11px;
-    width: 100%;
-    border-radius: 15px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(22, 5, 38, 0.68) 100%);
-    border: 1px solid rgba(253, 224, 71, 0.38);
-    padding: 10px 9px 9px;
-    box-shadow:
-      0 8px 20px rgba(0, 0, 0, 0.34),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-  }
-  .ny-panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 11.5px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    color: #f8fafc;
-  }
-  .ny-panel-head .gold {
-    color: #fde047;
-    text-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
-  }
-
-  /* 3D Winner's Podium (#2 Left | #1 Center Crown | #3 Right) */
-  .ny-podium {
-    margin-top: 13px;
-    display: grid;
-    grid-template-columns: 1fr 1.18fr 1fr;
-    align-items: end;
-    gap: 7px;
-  }
-  .ny-tier {
-    position: relative;
-    border-radius: 12px;
-    padding: 8px 4px 7px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  /* #1 Champion Gold Pedestal */
-  .ny-tier.t1 {
-    padding: 12px 4px 9px;
-    background: linear-gradient(180deg, rgba(251, 191, 36, 0.36) 0%, rgba(180, 83, 9, 0.14) 100%);
-    border: 1.5px solid rgba(253, 224, 71, 0.8);
-    animation: nyGoldHalo 2.8s ease-in-out infinite;
-  }
-  /* #2 Silver Pedestal */
-  .ny-tier.t2 {
-    background: linear-gradient(180deg, rgba(226, 232, 240, 0.22) 0%, rgba(100, 116, 139, 0.08) 100%);
-    border: 1px solid rgba(226, 232, 240, 0.42);
-  }
-  /* #3 Bronze Pedestal */
-  .ny-tier.t3 {
-    background: linear-gradient(180deg, rgba(251, 146, 60, 0.24) 0%, rgba(154, 52, 18, 0.08) 100%);
-    border: 1px solid rgba(253, 186, 116, 0.42);
-  }
-
-  /* Floating SVG Crown Above #1 */
-  .ny-crown-svg {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
-  }
-
-  /* Rank Pill Inside Each Pedestal */
-  .ny-rank-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.4px;
-  }
-  .ny-tier.t1 .ny-rank-badge {
-    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
-    color: #090d24;
-    font-size: 12px;
-    padding: 2.5px 10px;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
-  }
-  .ny-tier.t2 .ny-rank-badge {
-    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
-    color: #0f172a;
-  }
-  .ny-tier.t3 .ny-rank-badge {
-    background: linear-gradient(180deg, #fed7aa 0%, #ea580c 100%);
-    color: #0f172a;
-  }
-
-  .ny-tier-label {
-    margin-top: 5px;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.2px;
-  }
-  .ny-tier.t1 .ny-tier-label { color: #fef08a; font-size: 10px; }
-  .ny-tier.t2 .ny-tier-label { color: #e2e8f0; }
-  .ny-tier.t3 .ny-tier-label { color: #ffedd5; }
-
-  .ny-tier-sub {
-    margin-top: 1px;
-    font-size: 8px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    opacity: 0.68;
-  }
-
-  /* Glossy 3D Arcade CTA Button */
-  .ny-cta {
-    position: relative;
-    margin-top: 12px;
-    width: 100%;
-    padding: 11.5px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 13px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #fef9c3 0%, #facc15 48%, #ea580c 135%);
-    color: #090d24;
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: 12.5px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    box-shadow:
-      0 4px 0 #9a3412,
-      0 10px 24px rgba(245, 158, 11, 0.44),
-      inset 0 1px 0 rgba(255, 255, 255, 0.75);
-    cursor: pointer;
-    transition: transform 0.12s ease, filter 0.15s ease;
+    color: #fff;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(180deg, #0b1236 0%, #0c1a4a 50%, #050818 100%) padding-box,
+      linear-gradient(155deg, #f8e7a8 0%, rgba(226,185,79,.35) 38%, rgba(226,185,79,.12) 62%, #e9c76a 100%) border-box;
+    box-shadow: 0 18px 40px -14px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
   }
-  .ny-cta:hover {
-    filter: brightness(1.05);
+  .rz-card *, .rz-card *::before, .rz-card *::after { box-sizing: border-box; }
+
+  /* Moving puzzle arrows (background) */
+  .rz-snakes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .rz-snakes .rl, .rz-snakes .bd { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .rz-snakes .rl { opacity: .14; }
+
+  .rz-glow-top {
+    position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
+    width: 240px; height: 120px; pointer-events: none;
+    background: radial-gradient(circle, rgba(226,185,79,.26) 0%, transparent 72%);
   }
-  .ny-cta:active {
-    transform: translateY(3px);
-    box-shadow:
-      0 1px 0 #9a3412,
-      0 4px 12px rgba(245, 158, 11, 0.35);
+  .rz-glow-bot {
+    position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
+    width: 220px; height: 100px; pointer-events: none;
+    background: radial-gradient(circle, rgba(129,140,248,.22) 0%, transparent 72%);
   }
-  .ny-cta.joined {
-    background: linear-gradient(180deg, #a7f3d0 0%, #10b981 52%, #047857 125%);
-    color: #052e16;
-    box-shadow:
-      0 4px 0 #065f46,
-      0 10px 22px rgba(16, 185, 129, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  .rz-star { position: absolute; border-radius: 50%; pointer-events: none; animation: rzTwinkle 2.8s ease-in-out infinite; }
+  .rz-conf { position: absolute; border-radius: 1px; pointer-events: none; animation: rzTwinkle 3.2s ease-in-out infinite; }
+  .rz-orn { position: absolute; top: 0; left: 16px; transform-origin: top center; animation: rzSway 4s ease-in-out infinite; pointer-events: none; }
+  .rz-burst { position: absolute; top: 12px; right: 14px; animation: rzFloat 3.8s ease-in-out infinite; pointer-events: none; }
+
+  .rz-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+
+  .rz-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(226,185,79,.42);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
   }
-  .ny-sheen {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 32%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
-    pointer-events: none;
-    animation: nyShimmer 2.6s ease-in-out infinite;
+  .rz-pill-text {
+    font-size: 10px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--gold-1), #fff, var(--ice));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
-  /* Subtle Footer Note */
-  .ny-footer {
-    margin: 10px 0 0;
-    font-size: 9.8px;
-    font-weight: 600;
-    color: rgba(245, 208, 254, 0.82);
+  .rz-sub {
+    margin-top: 14px; display: flex; align-items: center; gap: 10px;
+    font-size: 9px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase;
+    color: rgba(226,185,79,.88);
+  }
+  .rz-line { width: 26px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,185,79,.8)); }
+  .rz-line.right { background: linear-gradient(270deg, transparent, rgba(226,185,79,.8)); }
+
+  .rz-title {
+    margin: 8px 0 0; display: flex; flex-direction: column; align-items: center;
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  }
+  .rz-title-main {
+    padding-left: 3px; /* balances letter-spacing so it stays centred */
+    font-size: 32px; font-weight: 700; letter-spacing: 3px; line-height: 1.1;
+    background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 55%, var(--gold-3) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(226,185,79,.3));
+  }
+  .rz-title-sub {
+    margin-top: 4px; padding-left: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: 6px;
+    color: rgba(224,231,255,.9);
   }
 
-  /* Bottom Metallic Glow Strip */
-  .ny-bot-bar {
-    position: absolute;
-    bottom: 0;
-    left: 36px;
-    right: 36px;
-    height: 2.5px;
-    z-index: 2;
-    background: linear-gradient(90deg, transparent, #ec4899, #fde047, #a855f7, transparent);
+  .rz-tagline {
+    margin: 10px 0 0; max-width: 250px;
+    font-size: 11.5px; font-weight: 500; line-height: 1.5;
+    color: rgba(224,231,255,.75);
+  }
+
+  .rz-panel {
+    margin-top: 16px; width: 100%; border-radius: 16px;
+    padding: 12px 10px 10px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(226,185,79,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .rz-panel-head {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; color: #fff;
+  }
+  .rz-panel-head .gold { color: var(--gold-2); }
+
+  .rz-grid { margin-top: 12px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; align-items: end; }
+  .rz-tier { padding: 8px 4px 9px; border-radius: 12px; }
+  .rz-tier.t1 {
+    padding: 13px 4px 11px;
+    background: linear-gradient(180deg, rgba(226,185,79,.26), rgba(226,185,79,.05));
+    border: 1px solid rgba(248,231,168,.55);
+    box-shadow: 0 6px 18px -8px rgba(226,185,79,.5), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .rz-tier.t2 {
+    background: linear-gradient(180deg, rgba(226,232,240,.13), rgba(148,163,184,.04));
+    border: 1px solid rgba(226,232,240,.24);
+  }
+  .rz-tier.t3 {
+    background: linear-gradient(180deg, rgba(129,140,248,.18), rgba(56,189,248,.04));
+    border: 1px solid rgba(129,140,248,.32);
+  }
+  .rz-medal { display: block; width: 9px; height: 9px; margin: 0 auto 6px; border-radius: 50%; }
+  .t1 .rz-medal { background: radial-gradient(circle at 35% 30%, #fff6cf, #e2b94f 60%, #a8741a); box-shadow: 0 0 10px rgba(248,231,168,.7); }
+  .t2 .rz-medal { background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 60%, #7c8aa0); }
+  .t3 .rz-medal { background: radial-gradient(circle at 35% 30%, #e0e7ff, #818cf8 60%, #3730a3); }
+  .rz-tier-rank { font-size: 12px; font-weight: 800; letter-spacing: .3px; }
+  .t1 .rz-tier-rank { font-size: 13px; color: var(--gold-1); }
+  .t2 .rz-tier-rank { color: #f1f5f9; }
+  .t3 .rz-tier-rank { color: var(--ice); }
+  .rz-tier-sub { margin-top: 3px; font-size: 9px; font-weight: 600; opacity: .75; }
+
+  .rz-cta {
+    position: relative; margin-top: 16px; width: 100%; padding: 14px 12px;
+    border: none; border-radius: 14px; overflow: hidden; cursor: pointer;
+    background: linear-gradient(180deg, #f8e7a8 0%, #e2b94f 48%, #b98524 100%);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800;
+    letter-spacing: 1.4px; text-transform: uppercase;
+    box-shadow: 0 10px 24px -8px rgba(226,185,79,.6), inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(120,70,0,.4);
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .rz-cta:active { transform: scale(.97); }
+  .rz-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .rz-cta.joined {
+    background: linear-gradient(180deg, #a7f3d0 0%, #34d399 50%, #0f9b6e 100%);
+    color: #03241a;
+    box-shadow: 0 10px 24px -8px rgba(16,185,129,.6), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,80,50,.35);
+  }
+  .rz-sheen {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+    animation: rzShimmer 4.2s ease-in-out infinite;
+  }
+
+  .rz-footer { margin: 11px 0 0; font-size: 10px; font-weight: 500; letter-spacing: .2px; color: rgba(199,210,254,.65); }
+  .rz-bot-bar {
+    position: absolute; bottom: 0; left: 36px; right: 36px; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(226,185,79,.8), transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rz-star, .rz-conf, .rz-orn, .rz-burst, .rz-sheen { animation: none; }
+    .rz-snakes g { display: none; }
+    .rz-snakes .rl { opacity: .3; }
   }
 </style>
 
-<div class="ny-wrap">
-  <div class="ny-card">
-    <!-- Ambient Background Layers -->
-    <div class="ny-rays" aria-hidden="true"></div>
-    <div class="ny-pattern" aria-hidden="true"></div>
-    <div class="ny-frame" aria-hidden="true"></div>
+<div class="rz-card">
+  <div class="rz-glow-top"></div>
+  <div class="rz-glow-bot"></div>
 
-    <!-- Live Falling 3D Cube-Blast Block Shapes + Bottom Row Clear -->
-    <div class="ny-fx-stage" aria-hidden="true">
-      <!-- 1. 2x2 Cyan Square -->
-      <div class="ny-piece ny-p1">
-        <i></i><i></i>
-        <i></i><i></i>
-      </div>
-      <!-- 2. 3-Block Vertical Gold Bar -->
-      <div class="ny-piece ny-p2">
-        <i></i>
-        <i></i>
-        <i></i>
-      </div>
-      <!-- 3. L-Shape Magenta Piece -->
-      <div class="ny-piece ny-p3">
-        <i></i><i class="empty"></i>
-        <i></i><i class="empty"></i>
-        <i></i><i></i>
-      </div>
-      <!-- 4. T-Shape Emerald Piece -->
-      <div class="ny-piece ny-p4">
-        <i></i><i></i><i></i>
-        <i class="empty"></i><i></i><i class="empty"></i>
-      </div>
-      <!-- 5. 3-Block Horizontal Violet Bar -->
-      <div class="ny-piece ny-p5">
-        <i></i><i></i><i></i>
-      </div>
-      <!-- 6. 2-Block Vertical Sky-Blue Bar -->
-      <div class="ny-piece ny-p6">
-        <i></i>
-        <i></i>
-      </div>
-      <!-- 7. Z-Shape Orange Piece -->
-      <div class="ny-piece ny-p7">
-        <i></i><i></i><i class="empty"></i>
-        <i class="empty"></i><i></i><i></i>
-      </div>
+  <!-- Moving puzzle arrows: each arrow slides along its own track, head first -->
+  <svg class="rz-snakes" viewBox="0 0 340 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="rzGrid" width="34" height="34" patternUnits="userSpaceOnUse">
+        <path d="M34 0H0V34" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="340" height="440" fill="url(#rzGrid)"/>
 
-      <!-- Bottom Row-Clear Flash -->
-      <div class="ny-clear-bar"></div>
-    </div>
+    <!-- Pink -->
+    <path class="rl" stroke="#f472b6" d="M17,250 L17,94 Q17,85 26,85 L42,85 Q51,85 51,76 L51,10"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #f472b6)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="6s" begin="-1s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#f472b6" pathLength="100" stroke-dasharray="24 300" stroke-dashoffset="24" d="M17,250 L17,94 Q17,85 26,85 L42,85 Q51,85 51,76 L51,10">
+        <animate attributeName="stroke-dashoffset" values="24;-76;-76" keyTimes="0;.8;1" dur="6s" begin="-1s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#f472b6">
+        <animateMotion path="M17,250 L17,94 Q17,85 26,85 L42,85 Q51,85 51,76 L51,10" dur="6s" begin="-1s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Falling Confetti Particles -->
-    <span class="ny-confetti" style="left:16%;background:#fde047;animation-delay:0s;"></span>
-    <span class="ny-confetti" style="left:32%;background:#f472b6;animation-delay:1.2s;width:3.5px;height:7px;"></span>
-    <span class="ny-confetti" style="left:70%;background:#fde68a;animation-delay:0.5s;"></span>
-    <span class="ny-confetti" style="left:85%;background:#e879f9;animation-delay:1.8s;width:3.5px;height:7px;"></span>
+    <!-- Cyan -->
+    <path class="rl" stroke="#22d3ee" d="M190,51 L280,51 Q289,51 289,60 L289,110 Q289,119 298,119 L345,119"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #22d3ee)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="5s" begin="-2.5s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#22d3ee" pathLength="100" stroke-dasharray="30 300" stroke-dashoffset="30" d="M190,51 L280,51 Q289,51 289,60 L289,110 Q289,119 298,119 L345,119">
+        <animate attributeName="stroke-dashoffset" values="30;-70;-70" keyTimes="0;.8;1" dur="5s" begin="-2.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#22d3ee">
+        <animateMotion path="M190,51 L280,51 Q289,51 289,60 L289,110 Q289,119 298,119 L345,119" dur="5s" begin="-2.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Twinkling Starlight -->
-    <span class="ny-spark" style="top:54px;left:34px;width:4px;height:4px;background:#fef08a;"></span>
-    <span class="ny-spark" style="top:60px;right:38px;width:4.5px;height:4.5px;background:#f9a8d4;animation-delay:0.8s;"></span>
+    <!-- Gold -->
+    <path class="rl" stroke="#fbbf24" d="M80,17 L178,17 Q187,17 187,26 L187,110"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #fbbf24)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="4.6s" begin="-.5s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#fbbf24" pathLength="100" stroke-dasharray="33 300" stroke-dashoffset="33" d="M80,17 L178,17 Q187,17 187,26 L187,110">
+        <animate attributeName="stroke-dashoffset" values="33;-67;-67" keyTimes="0;.8;1" dur="4.6s" begin="-.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#fbbf24">
+        <animateMotion path="M80,17 L178,17 Q187,17 187,26 L187,110" dur="4.6s" begin="-.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Left Champagne Firework SVG -->
-    <div class="ny-fw-left" aria-hidden="true">
-      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" style="filter:drop-shadow(0 0 8px rgba(251,191,36,0.75));">
-        <path d="M32 6V19M32 45V58M6 32H19M45 32H58" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M14 14L23 23M41 41L50 50M50 14L41 23M23 41L14 50" stroke="#F472B6" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="32" cy="32" r="4" fill="#FFFBEB"/>
-        <circle cx="32" cy="6" r="2" fill="#FEF08A"/>
-        <circle cx="58" cy="32" r="2" fill="#FEF08A"/>
-        <circle cx="14" cy="14" r="1.8" fill="#F472B6"/>
-        <circle cx="50" cy="50" r="1.8" fill="#F472B6"/>
-      </svg>
-    </div>
+    <!-- Green -->
+    <path class="rl" stroke="#4ade80" d="M51,170 L51,280 Q51,289 60,289 L110,289 Q119,289 119,280 L119,170"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #4ade80)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="6.8s" begin="-3s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#4ade80" pathLength="100" stroke-dasharray="21 300" stroke-dashoffset="21" d="M51,170 L51,280 Q51,289 60,289 L110,289 Q119,289 119,280 L119,170">
+        <animate attributeName="stroke-dashoffset" values="21;-79;-79" keyTimes="0;.8;1" dur="6.8s" begin="-3s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#4ade80">
+        <animateMotion path="M51,170 L51,280 Q51,289 60,289 L110,289 Q119,289 119,280 L119,170" dur="6.8s" begin="-3s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Right Golden Starburst SVG -->
-    <div class="ny-fw-right" aria-hidden="true">
-      <svg width="32" height="32" viewBox="0 0 64 64" fill="none" style="filter:drop-shadow(0 0 9px rgba(236,72,153,0.75));">
-        <path d="M34 8L38.2 23.8L54 28L38.2 32.2L34 48L29.8 32.2L14 28L29.8 23.8L34 8Z" fill="url(#nyStarGlow)"/>
-        <path d="M16 42L17.8 47.2L23 49L17.8 50.8L16 56L14.2 50.8L9 49L14.2 47.2L16 42Z" fill="#FEF08A"/>
-        <defs>
-          <linearGradient id="nyStarGlow" x1="14" y1="8" x2="54" y2="48" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#FEF08A"/>
-            <stop offset="0.6" stop-color="#F472B6"/>
-            <stop offset="1" stop-color="#C084FC"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
+    <!-- Violet -->
+    <path class="rl" stroke="#a78bfa" d="M323,140 L323,246 Q323,255 314,255 L264,255 Q255,255 255,264 L255,370"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #a78bfa)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="6.6s" begin="-1.5s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#a78bfa" pathLength="100" stroke-dasharray="22 300" stroke-dashoffset="22" d="M323,140 L323,246 Q323,255 314,255 L264,255 Q255,255 255,264 L255,370">
+        <animate attributeName="stroke-dashoffset" values="22;-78;-78" keyTimes="0;.8;1" dur="6.6s" begin="-1.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#a78bfa">
+        <animateMotion path="M323,140 L323,246 Q323,255 314,255 L264,255 Q255,255 255,264 L255,370" dur="6.6s" begin="-1.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Subtle Floating Isometric Cubes (AG Cube Blast Theme Accent) -->
-    <div class="ny-cube-left" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#EC4899" fill-opacity="0.24" stroke="#F9A8D4" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="#F9A8D4" stroke-width="1.3"/>
-      </svg>
-    </div>
-    <div class="ny-cube-right" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#FBBF24" fill-opacity="0.22" stroke="#FDE047" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="#FDE047" stroke-width="1.3"/>
-      </svg>
-    </div>
+    <!-- Orange -->
+    <path class="rl" stroke="#fb923c" d="M17,310 L17,416 Q17,425 26,425 L110,425"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #fb923c)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="5s" begin="-2s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#fb923c" pathLength="100" stroke-dasharray="30 300" stroke-dashoffset="30" d="M17,310 L17,416 Q17,425 26,425 L110,425">
+        <animate attributeName="stroke-dashoffset" values="30;-70;-70" keyTimes="0;.8;1" dur="5s" begin="-2s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#fb923c">
+        <animateMotion path="M17,310 L17,416 Q17,425 26,425 L110,425" dur="5s" begin="-2s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-    <!-- Main Content Stack -->
-    <div class="ny-content">
-      <!-- Brand Bar: AG CUBE BLAST + 2027 -->
-      <div class="ny-brand-bar">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 0 6px rgba(253,224,71,0.75));">
-          <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#EC4899" fill-opacity="0.34" stroke="#FDE047" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="#FDE047" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-        <span class="ny-brand-name">AG CUBE BLAST</span>
-        <span class="ny-year-chip">2027</span>
-      </div>
+    <!-- Blue -->
+    <path class="rl" stroke="#60a5fa" d="M100,357 L144,357 Q153,357 153,366 L153,416 Q153,425 162,425 L250,425"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #60a5fa)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="5s" begin="-4s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#60a5fa" pathLength="100" stroke-dasharray="30 300" stroke-dashoffset="30" d="M100,357 L144,357 Q153,357 153,366 L153,416 Q153,425 162,425 L250,425">
+        <animate attributeName="stroke-dashoffset" values="30;-70;-70" keyTimes="0;.8;1" dur="5s" begin="-4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#60a5fa">
+        <animateMotion path="M100,357 L144,357 Q153,357 153,366 L153,416 Q153,425 162,425 L250,425" dur="5s" begin="-4s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
 
-      <!-- Live Event Pill -->
-      <div class="ny-live-tag">
-        <span class="ny-live-dot"></span>
-        <span>LIVE LIMITED CELEBRATION</span>
-      </div>
+    <!-- Pink (bottom right) -->
+    <path class="rl" stroke="#f472b6" d="M323,320 L323,416 Q323,425 314,425 L275,425"/>
+    <g opacity="0" style="filter:drop-shadow(0 0 4px #f472b6)">
+      <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;.06;.72;.8;1" dur="3.6s" begin="-1s" repeatCount="indefinite"/>
+      <path class="bd" stroke="#f472b6" pathLength="100" stroke-dasharray="43 300" stroke-dashoffset="43" d="M323,320 L323,416 Q323,425 314,425 L275,425">
+        <animate attributeName="stroke-dashoffset" values="43;-57;-57" keyTimes="0;.8;1" dur="3.6s" begin="-1s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-4 -6L8 0L-4 6z" fill="#f472b6">
+        <animateMotion path="M323,320 L323,416 Q323,425 314,425 L275,425" dur="3.6s" begin="-1s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"/>
+      </path>
+    </g>
+  </svg>
 
-      <!-- Bold Metallic Stacked Headline -->
-      <div class="ny-title-wrap">
-        <h1 class="ny-title-main">NEW YEAR</h1>
-        <div class="ny-title-sub">
-          <span class="ny-line"></span>
-          <span>SPECIAL EVENT</span>
-          <span class="ny-line right"></span>
-        </div>
-      </div>
+  <!-- Twinkling stars and confetti -->
+  <span class="rz-star" style="top:50px;left:44px;width:3px;height:3px;background:#fde68a;"></span>
+  <span class="rz-star" style="top:64px;right:50px;width:4px;height:4px;background:#e2b94f;animation-delay:1s;"></span>
+  <span class="rz-star" style="top:96px;left:26px;width:3px;height:3px;background:#c7d2fe;animation-delay:.5s;"></span>
+  <span class="rz-conf" style="top:40px;right:84px;width:5px;height:5px;background:#f9a8d4;transform:rotate(25deg);animation-delay:.8s;"></span>
+  <span class="rz-conf" style="top:84px;right:22px;width:4px;height:4px;background:#a5b4fc;transform:rotate(-20deg);animation-delay:1.6s;"></span>
 
-      <!-- Event Tagline -->
-      <p class="ny-tagline">
-        Blast cubes, climb to the <strong style="color:#fef08a;">Top 3 on the Dashboard</strong> &amp; claim exclusive New Year rewards!
-      </p>
-
-      <!-- Dashboard Top 3 Podium Card -->
-      <div class="ny-panel">
-        <div class="ny-panel-head">
-          <!-- Crisp Mini Trophy SVG -->
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;filter:drop-shadow(0 0 5px rgba(251,191,36,0.7));">
-            <path d="M8 21H16M12 17V21M6 4H18V9C18 12.3137 15.3137 15 12 15C8.68629 15 6 12.3137 6 9V4Z" stroke="#FDE047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M6 6H4C3.44772 6 3 6.44772 3 7V8C3 9.65685 4.34315 11 6 11M18 6H20C20.5523 6 21 6.44772 21 7V8C21 9.65685 19.6569 11 18 11" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>TOP <span class="gold">3 ON DASHBOARD</span> GET REWARDED</span>
-        </div>
-
-        <!-- True 3D Winner's Podium -->
-        <div class="ny-podium">
-          <!-- Rank #2 -->
-          <div class="ny-tier t2">
-            <span class="ny-rank-badge">#2</span>
-            <div class="ny-tier-label">Mega Reward</div>
-            <div class="ny-tier-sub">Silver Tier</div>
-          </div>
-
-          <!-- Rank #1 (Elevated with Custom SVG Crown) -->
-          <div class="ny-tier t1">
-            <svg class="ny-crown-svg" width="22" height="17" viewBox="0 0 24 18" fill="none">
-              <path d="M2 15L4 5L9 10L12 3L15 10L20 5L22 15H2Z" fill="url(#nyCrownG)" stroke="#FFFBEB" stroke-width="1.2" stroke-linejoin="round"/>
-              <rect x="3" y="15" width="18" height="2.2" rx="1.1" fill="#F59E0B"/>
-              <defs>
-                <linearGradient id="nyCrownG" x1="12" y1="3" x2="12" y2="15" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FEF9C3"/>
-                  <stop offset="1" stop-color="#F59E0B"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <span class="ny-rank-badge">#1</span>
-            <div class="ny-tier-label">Grand Prize</div>
-            <div class="ny-tier-sub">Champion</div>
-          </div>
-
-          <!-- Rank #3 -->
-          <div class="ny-tier t3">
-            <span class="ny-rank-badge">#3</span>
-            <div class="ny-tier-label">Special Prize</div>
-            <div class="ny-tier-sub">Bronze Tier</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Glossy 3D Arcade CTA -->
-      <button
-        type="button"
-        class="ny-cta"
-        onclick="this.classList.add('joined');this.querySelector('.ny-btn-txt').textContent='EVENT JOINED! GOOD LUCK \u2728';var m=document.getElementById('nyStatusMsg');if(m){m.textContent='You are entered! Finish Top 3 on the Dashboard to win.';m.style.color='#fde047';}setTimeout(function(){var em=document.getElementById('event-modal');if(em)em.classList.remove('open');},900);"
-      >
-        <span class="ny-sheen"></span>
-        <span class="ny-btn-txt" style="position:relative;z-index:2;">PLAY &amp; JOIN EVENT &#9654;</span>
-      </button>
-
-      <!-- Footer Status -->
-      <p id="nyStatusMsg" class="ny-footer">
-        Rewards auto-credited to Top 3 players on the Dashboard at event end.
-      </p>
-    </div>
-
-    <!-- Bottom Glow Accent Bar -->
-    <div class="ny-bot-bar" aria-hidden="true"></div>
+  <!-- Hanging ornament -->
+  <div class="rz-orn">
+    <svg width="22" height="42" viewBox="0 0 64 120" fill="none" style="filter:drop-shadow(0 0 8px rgba(226,185,79,.7));">
+      <line x1="32" y1="0" x2="32" y2="30" stroke="#FDE68A" stroke-width="2.5"/>
+      <rect x="26" y="28" width="12" height="8" rx="2" fill="#FBBF24"/>
+      <circle cx="32" cy="68" r="30" fill="url(#rzOrnG)" stroke="#FEF08A" stroke-width="2"/>
+      <path d="M14 62 Q32 78 50 62" stroke="#FEF9C3" stroke-width="2.5" opacity="0.6" fill="none"/>
+      <circle cx="22" cy="55" r="5" fill="#fff" opacity="0.5"/>
+      <defs>
+        <linearGradient id="rzOrnG" x1="32" y1="38" x2="32" y2="98" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#F59E0B"/>
+          <stop offset="1" stop-color="#92400E"/>
+        </linearGradient>
+      </defs>
+    </svg>
   </div>
-</div>
+
+  <!-- Firework burst -->
+  <div class="rz-burst">
+    <svg width="30" height="30" viewBox="0 0 100 100" fill="none" style="filter:drop-shadow(0 0 10px rgba(226,185,79,.7));">
+      <g stroke="#FEF08A" stroke-width="5" stroke-linecap="round">
+        <path d="M50 36V10M50 64V90M64 50H90M36 50H10"/>
+      </g>
+      <g stroke="#F9A8D4" stroke-width="4" stroke-linecap="round">
+        <path d="M60 40L74 26M60 60L74 74M40 60L26 74M40 40L26 26"/>
+      </g>
+      <circle cx="50" cy="50" r="6" fill="#FEF9C3"/>
+      <circle cx="78" cy="22" r="3" fill="#F9A8D4"/>
+      <circle cx="78" cy="78" r="3" fill="#F9A8D4"/>
+      <circle cx="22" cy="78" r="3" fill="#F9A8D4"/>
+      <circle cx="22" cy="22" r="3" fill="#F9A8D4"/>
+    </svg>
+  </div>
+
+  <div class="rz-content">
+    <div class="rz-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E2B94F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" fill="#6366F1" fill-opacity="0.25"/>
+        <path d="M7 12h10M13 8l4 4-4 4"/>
+      </svg>
+      <span class="rz-pill-text">AG ARROW PUZZLE</span>
+    </div>
+
+    <div class="rz-sub">
+      <span class="rz-line"></span>
+      <span>Limited Time Festival</span>
+      <span class="rz-line right"></span>
+    </div>
+
+    <h1 class="rz-title">
+      <span class="rz-title-main">NEW YEAR</span>
+      <span class="rz-title-sub">SPECIAL EVENT</span>
+    </h1>
+
+    <p class="rz-tagline">
+      Clear the arrows, climb the leaderboard &amp; win New Year rewards!
+    </p>
+
+    <div class="rz-panel">
+      <div class="rz-panel-head">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E2B94F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+          <path d="M17 5h3v2a3 3 0 0 1-
