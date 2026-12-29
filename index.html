@@ -3592,7 +3592,11 @@
 
         window.__onAndroidRewardUnavailable = function () {
             pendingRewardType = null;
-            showToast('Ad load ho raha hai, kuch seconds baad try karein!');
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                showToast('📡 Offline hain — Rewarded Ad Internet ON karne par chalega!');
+            } else {
+                showToast('Ad load ho raha hai, kuch seconds baad try karein!');
+            }
         };
 
         function showInterstitialThen(callback) {
@@ -4003,7 +4007,9 @@
                             statusEl.textContent = statusEl.dataset.origMsg;
                             statusEl.style.color = '';
                         }
-                        joinFestivalEvent();
+                        if (!document.getElementById('event-modal')?.classList.contains('hidden')) {
+                            joinFestivalEvent();
+                        }
                     }, 550);
                 });
             });
@@ -4417,10 +4423,29 @@
         // ==================== 1-OF-1 UNIQUE USERNAME + FIREBASE LIVE DASHBOARD ====================
         const FIREBASE_DB_URL = 'https://ag-arrow-puzzel-default-rtdb.asia-southeast1.firebasedatabase.app';
         const USERNAME_REGISTRY_KEY = 'arrow_puzzle_unique_usernames_v1';
+        const LEADERBOARD_CACHE_KEY = 'arrow_puzzle_cached_lb_v1';
         let livePlayersMap = {};
         let firebaseStatus = 'connecting'; // 'connecting' | 'live' | 'auth_error' | 'offline'
         let firebaseEventSource = null;
         let usernameCheckTimer = null;
+
+        function loadCachedLeaderboard() {
+            try {
+                const raw = localStorage.getItem(LEADERBOARD_CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        livePlayersMap = parsed;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveCachedLeaderboard() {
+            try {
+                localStorage.setItem(LEADERBOARD_CACHE_KEY, JSON.stringify(livePlayersMap || {}));
+            } catch (e) {}
+        }
 
         function getPeriodKeys(now = new Date()) {
             const y = now.getFullYear();
@@ -4488,6 +4513,11 @@
             if (!state.guestId) return;
             const payload = buildMyPlayerPayload();
             livePlayersMap[state.guestId] = payload;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                firebaseStatus = 'offline';
+                onLivePlayersUpdated();
+                return;
+            }
             try {
                 const res = await fetch(`${FIREBASE_DB_URL}/players/${encodeURIComponent(state.guestId)}.json`, {
                     method: 'PATCH',
@@ -4498,6 +4528,7 @@
                     firebaseStatus = 'auth_error';
                 } else if (res.ok) {
                     firebaseStatus = 'live';
+                    saveCachedLeaderboard();
                 }
                 onLivePlayersUpdated();
             } catch (e) {
@@ -4507,6 +4538,11 @@
         }
 
         async function fetchLeaderboardSnapshot() {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                firebaseStatus = 'offline';
+                onLivePlayersUpdated();
+                return;
+            }
             try {
                 const res = await fetch(`${FIREBASE_DB_URL}/players.json`);
                 if (res.status === 401 || res.status === 403) {
@@ -4522,6 +4558,7 @@
                 const data = await res.json();
                 livePlayersMap = (data && typeof data === 'object') ? data : {};
                 livePlayersMap[state.guestId] = buildMyPlayerPayload();
+                saveCachedLeaderboard();
                 firebaseStatus = 'live';
                 onLivePlayersUpdated();
             } catch (e) {
@@ -4534,6 +4571,11 @@
             if (firebaseEventSource) {
                 try { firebaseEventSource.close(); } catch (e) {}
                 firebaseEventSource = null;
+            }
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                firebaseStatus = 'offline';
+                onLivePlayersUpdated();
+                return;
             }
             if (typeof EventSource === 'undefined') {
                 fetchLeaderboardSnapshot();
@@ -4562,6 +4604,7 @@
                             livePlayersMap[playerId][parts[1]] = data;
                         }
                     }
+                    saveCachedLeaderboard();
                     firebaseStatus = 'live';
                     onLivePlayersUpdated();
                 };
@@ -4581,9 +4624,16 @@
                 es.onerror = () => {
                     try { es.close(); } catch (err) {}
                     firebaseEventSource = null;
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        firebaseStatus = 'offline';
+                        onLivePlayersUpdated();
+                        return;
+                    }
                     fetchLeaderboardSnapshot();
                     setTimeout(() => {
-                        if (!firebaseEventSource) startFirebaseLiveStream();
+                        if (!firebaseEventSource && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+                            startFirebaseLiveStream();
+                        }
                     }, 15000);
                 };
             } catch (e) {
@@ -4762,6 +4812,14 @@
             }
 
             try {
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    showToast('📡 Unique username save karne ke liye Internet ON karein!');
+                    if (statusEl) {
+                        statusEl.className = 'text-[10px] font-bold text-amber-600 mt-1.5 flex items-center gap-1';
+                        statusEl.innerHTML = '<span>📡</span><span>Offline • Unique check ke liye Internet zaroori hai</span>';
+                    }
+                    return;
+                }
                 const checkRes = await fetch(`${FIREBASE_DB_URL}/usernames/${encodeURIComponent(lowerNew)}.json`);
                 if (checkRes.ok) {
                     const ownerId = await checkRes.json();
@@ -4780,7 +4838,14 @@
                         body: JSON.stringify(state.guestId)
                     });
                 }
-            } catch (e) {}
+            } catch (e) {
+                showToast('📡 Unique username save karne ke liye Internet ON karein!');
+                if (statusEl) {
+                    statusEl.className = 'text-[10px] font-bold text-amber-600 mt-1.5 flex items-center gap-1';
+                    statusEl.innerHTML = '<span>📡</span><span>Network off • Verify karne ke liye Internet ON karein</span>';
+                }
+                return;
+            }
 
             const updatedRegistry = reservedList.filter(u => u !== lowerOld);
             if (!updatedRegistry.includes(lowerNew)) updatedRegistry.push(lowerNew);
@@ -5194,11 +5259,30 @@
                 resizeCanvas();
                 resizeHomeBgCanvas();
             });
+            loadCachedLeaderboard();
             resizeHomeBgCanvas();
             syncSystemBarsForScreen();
             updateHomeUI();
             syncPlayerToFirebase();
             startFirebaseLiveStream();
+            window.addEventListener('online', () => {
+                syncPlayerToFirebase();
+                startFirebaseLiveStream();
+                loadLiveEventBannerFromGitHub(!liveBannerAutoShownOnce);
+                try {
+                    if (window.AndroidAds && typeof window.AndroidAds.checkForOtaUpdate === 'function') {
+                        window.AndroidAds.checkForOtaUpdate();
+                    }
+                } catch (e) {}
+            });
+            window.addEventListener('offline', () => {
+                if (firebaseEventSource) {
+                    try { firebaseEventSource.close(); } catch (e) {}
+                    firebaseEventSource = null;
+                }
+                firebaseStatus = 'offline';
+                onLivePlayersUpdated();
+            });
             setInterval(() => {
                 syncMonthlyFestivalState();
                 applyFestivalEventCardUI();

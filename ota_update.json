@@ -1,11 +1,11 @@
 {
-  "version": 2,
-  "versionName": "1.1.2",
+  "version": 3,
+  "versionName": "1.1.3",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Fix full-screen layout by scoping live banner CSS",
-  "publishedAt": 1798564086470,
+  "notes": "Offline leaderboard cache, reconnect auto-sync & cleaner offline UX",
+  "publishedAt": 1798565144946,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "HiQmPBAvMBCQqd5g+ZUSeczyhL7K0VAIYgQeveoVPplTabQ3/ESTUt57XcgPyaq8FJNvu7puVLZfj0JeNqyvzO6cj/kRZEFoNYgl3cgRgMph4+qyCRRZgAnzRYhFkI7NKjOwFsoOgY6aSt1P03AclJZHUh2HrfJ3MUGKMoKKohmh/6gAlipTm1W9Nr6JvWgu5NfhGh2mB5WHBaj7rXv5a/mtEoIc2k0Rxk0XWvyUpcPizk2/yXb9E7BHvAEM15oTIkKBf/Fd/px8KCKk8Y0rqJKsJ0HdrKKii10BZmj51y3aJ2c5bR9FIEHseGSH+Ic2cDL/1rVPFfTi+xQckGxlhg=="
+  "signature": "FbqaI0SuP6hgIbJ2HpMQ3J5GDUCMcw7orNvPWxVtlMVTNNTO4u4UAHTCRpKOsbu3g60V380sXW2ItXkvz2Cc6XFkb+kxRbbe222yVnyhctmsa9tMSpFlICq+LTBBsAgE9EcnctV+MCsO7NVu7lHvgIS3DUQ4wEamSGNzBjan6WGErHK5+azh1vVq8Oo+khQHXGX37vwy3Zw2nd6pMASsUYrxuYY8qxpFUEqog35TQcgQkV7WnNPsBgEAOcu+UocgicCXkRXXwF3jAb7Hs0l4Y4pnSkyplera28rUOkNHhhlI9ClKzDZ/UfbHaNH95VovJozneQYD1grBDQnz1lKgow=="
 }
