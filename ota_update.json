@@ -1,11 +1,11 @@
 {
-  "version": 1,
-  "versionName": "1.1.1",
+  "version": 2,
+  "versionName": "1.1.2",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Live Pop Banner synced from arrowevent.html",
-  "publishedAt": 1798563424663,
+  "notes": "Fix full-screen layout by scoping live banner CSS",
+  "publishedAt": 1798564086470,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "MZhPEqcz4ba6B7ZF7bCJG9iem05X5z1yV9cPE+HgrJxdLiivAoYHcgWzUrVnv6itMPqPS9YGd/D9pVUnVay3u+UssJ735O12YeSi0Y2zv0ObWkVKaTLcp7NSykzQqgYTLam8S+ejMq2Qt1n4sjZbg1YKzyYjt9uEiy1Q5szyUMnF+qh0jMDDSwsHRRKTQ2s2i9kuXOTXp1+4hjLs2jsM1eyqlBacg5FEile2vk30nARxaZfOnjhqRAv2Yrzr6t2pHFo6F2R1d/igrBfoTZUXg6P91ckO0mqbtEU7czCkIXgP0Zt6bUozenLGn9bBiskek4yv83xpmlgmletbemcEZg=="
+  "signature": "HiQmPBAvMBCQqd5g+ZUSeczyhL7K0VAIYgQeveoVPplTabQ3/ESTUt57XcgPyaq8FJNvu7puVLZfj0JeNqyvzO6cj/kRZEFoNYgl3cgRgMph4+qyCRRZgAnzRYhFkI7NKjOwFsoOgY6aSt1P03AclJZHUh2HrfJ3MUGKMoKKohmh/6gAlipTm1W9Nr6JvWgu5NfhGh2mB5WHBaj7rXv5a/mtEoIc2k0Rxk0XWvyUpcPizk2/yXb9E7BHvAEM15oTIkKBf/Fd/px8KCKk8Y0rqJKsJ0HdrKKii10BZmj51y3aJ2c5bR9FIEHseGSH+Ic2cDL/1rVPFfTi+xQckGxlhg=="
 }

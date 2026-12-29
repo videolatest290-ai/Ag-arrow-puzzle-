@@ -4009,6 +4009,57 @@
             });
         }
 
+        function scopeLiveBannerCss(cssText) {
+            if (!cssText) return '';
+            const cleaned = cssText.replace(/@import\s+[^;]+;?/gi, '');
+            try {
+                const tmpDoc = document.implementation.createHTMLDocument('');
+                const st = tmpDoc.createElement('style');
+                st.textContent = cleaned;
+                tmpDoc.head.appendChild(st);
+                const sheet = st.sheet;
+                if (!sheet || !sheet.cssRules) return '';
+
+                const scopeRuleList = (rules) => {
+                    const out = [];
+                    for (const rule of Array.from(rules)) {
+                        if (rule.type === 1) {
+                            const parts = rule.selectorText.split(',').map(s => s.trim()).filter(Boolean);
+                            const kept = [];
+                            for (const sel of parts) {
+                                const lower = sel.toLowerCase();
+                                if (/^(html|body|:root|\*|\.event-wrap)(\.[^.\s>+~:]*)?$/i.test(lower)) {
+                                    continue;
+                                }
+                                if (/^(html|body)\b/i.test(lower)) {
+                                    const stripped = sel.replace(/^(html|body)(\.[^\s>+~]+)?\s*/i, '').trim();
+                                    if (!stripped || stripped === '*') continue;
+                                    kept.push(`#live-event-card-slot ${stripped}`);
+                                } else if (sel.startsWith('#live-event-card-slot')) {
+                                    kept.push(sel);
+                                } else {
+                                    kept.push(`#live-event-card-slot ${sel}`);
+                                }
+                            }
+                            if (kept.length > 0 && rule.style && rule.style.cssText) {
+                                out.push(`${kept.join(', ')} { ${rule.style.cssText} }`);
+                            }
+                        } else if (rule.type === 4) {
+                            const cond = rule.conditionText || (rule.media && rule.media.mediaText) || '';
+                            const inner = scopeRuleList(rule.cssRules);
+                            if (cond && inner) out.push(`@media ${cond} {\n${inner}\n}`);
+                        } else if (rule.type === 7 || rule.type === 8 || (rule.cssText && rule.cssText.startsWith('@keyframes'))) {
+                            out.push(rule.cssText);
+                        }
+                    }
+                    return out.join('\n');
+                };
+                return scopeRuleList(sheet.cssRules);
+            } catch (e) {
+                return '';
+            }
+        }
+
         function applyLiveEventBannerHtml(rawHtml, autoPopup) {
             if (!rawHtml || typeof rawHtml !== 'string') return false;
             const trimmed = rawHtml.trim();
@@ -4030,8 +4081,8 @@
 
                 const cssChunks = [];
                 doc.querySelectorAll('style').forEach(st => {
-                    const cleaned = (st.textContent || '').replace(/@import\s+url\([^)]+\)\s*;?/gi, '');
-                    if (cleaned.trim()) cssChunks.push(cleaned);
+                    const scoped = scopeLiveBannerCss(st.textContent || '');
+                    if (scoped.trim()) cssChunks.push(scoped);
                     st.remove();
                 });
                 const dynStyleEl = document.getElementById('live-banner-dynamic-style');
