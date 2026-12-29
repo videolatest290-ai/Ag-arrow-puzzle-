@@ -1,9 +1,11 @@
-AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
+<!--
+  AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
   Paste this whole snippet inside your event modal (the element with id="event-modal").
   Quick edits:
     - Game name ........ "AG ARROW PUZZLE"  (.rz-pill-text)
     - Event title ...... "NEW YEAR" / "SPECIAL EVENT"  (.rz-title-main / .rz-title-sub)
-    - Rewards .......... .rz-grid  (#1 Grand Prize, #2 Mega Bonus, #3 Gift Pack)
+    - Welcome wish ..... .rz-wish  ("Welcome 2027" and the line under it)
+    - Card height ...... min-height in .rz-card (keeps the background arrows fully visible)
     - Arrow speed ...... dur="..." on the <animate> / <animateMotion> tags (bigger = slower)
 -->
 <style>
@@ -28,6 +30,10 @@ AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
     border-radius: 20px;
     overflow: hidden;
     padding: 20px 16px 18px;
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-align: center;
     font-family: 'Inter', system-ui, sans-serif;
     color: #fff;
@@ -99,50 +105,20 @@ AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
     color: rgba(224,231,255,.9);
   }
 
+  .rz-wish { margin: 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .rz-wish-1 {
+    padding-left: 2.5px;
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--gold-1); text-shadow: 0 0 14px rgba(226,185,79,.5);
+  }
+  .rz-wish-2 { font-size: 11.5px; font-weight: 600; letter-spacing: .3px; color: rgba(224,231,255,.88); }
+
   .rz-tagline {
     margin: 10px 0 0; max-width: 250px;
     font-size: 11.5px; font-weight: 500; line-height: 1.5;
     color: rgba(224,231,255,.75);
   }
-
-  .rz-panel {
-    margin-top: 16px; width: 100%; border-radius: 16px;
-    padding: 12px 10px 10px;
-    background: rgba(255,255,255,.035);
-    border: 1px solid rgba(226,185,79,.22);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  .rz-panel-head {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; color: #fff;
-  }
-  .rz-panel-head .gold { color: var(--gold-2); }
-
-  .rz-grid { margin-top: 12px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; align-items: end; }
-  .rz-tier { padding: 8px 4px 9px; border-radius: 12px; }
-  .rz-tier.t1 {
-    padding: 13px 4px 11px;
-    background: linear-gradient(180deg, rgba(226,185,79,.26), rgba(226,185,79,.05));
-    border: 1px solid rgba(248,231,168,.55);
-    box-shadow: 0 6px 18px -8px rgba(226,185,79,.5), inset 0 1px 0 rgba(255,255,255,.18);
-  }
-  .rz-tier.t2 {
-    background: linear-gradient(180deg, rgba(226,232,240,.13), rgba(148,163,184,.04));
-    border: 1px solid rgba(226,232,240,.24);
-  }
-  .rz-tier.t3 {
-    background: linear-gradient(180deg, rgba(129,140,248,.18), rgba(56,189,248,.04));
-    border: 1px solid rgba(129,140,248,.32);
-  }
-  .rz-medal { display: block; width: 9px; height: 9px; margin: 0 auto 6px; border-radius: 50%; }
-  .t1 .rz-medal { background: radial-gradient(circle at 35% 30%, #fff6cf, #e2b94f 60%, #a8741a); box-shadow: 0 0 10px rgba(248,231,168,.7); }
-  .t2 .rz-medal { background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 60%, #7c8aa0); }
-  .t3 .rz-medal { background: radial-gradient(circle at 35% 30%, #e0e7ff, #818cf8 60%, #3730a3); }
-  .rz-tier-rank { font-size: 12px; font-weight: 800; letter-spacing: .3px; }
-  .t1 .rz-tier-rank { font-size: 13px; color: var(--gold-1); }
-  .t2 .rz-tier-rank { color: #f1f5f9; }
-  .t3 .rz-tier-rank { color: var(--ice); }
-  .rz-tier-sub { margin-top: 3px; font-size: 9px; font-weight: 600; opacity: .75; }
 
   .rz-cta {
     position: relative; margin-top: 16px; width: 100%; padding: 14px 12px;
@@ -351,12 +327,24 @@ AG ARROW PUZZLE - NEW YEAR SPECIAL EVENT CARD
       <span class="rz-title-sub">SPECIAL EVENT</span>
     </h1>
 
-    <p class="rz-tagline">
-      Clear the arrows, climb the leaderboard &amp; win New Year rewards!
+    <p class="rz-wish">
+      <span class="rz-wish-1">Welcome 2027</span>
+      <span class="rz-wish-2">Wishing you a year full of wins!</span>
     </p>
 
-    <div class="rz-panel">
-      <div class="rz-panel-head">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E2B94F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
-          <path d="M17 5h3v2a3 3 0 0 1-
+    <p class="rz-tagline">
+      Clear the arrows and celebrate the new year with a puzzle festival!
+    </p>
+
+    <button type="button" class="rz-cta" onclick="this.classList.add('joined');this.querySelector('.rz-btn-txt').textContent='EVENT JOINED! GOOD LUCK \uD83C\uDF89';var m=document.getElementById('rzStatusMsg');if(m){m.textContent='You are in! Enjoy the celebration.';m.style.color='#e2b94f';}setTimeout(function(){var em=document.getElementById('event-modal');if(em)em.classList.remove('open');},900);">
+      <span class="rz-sheen"></span>
+      <span class="rz-btn-txt" style="position:relative;z-index:2;">PLAY &amp; JOIN EVENT</span>
+    </button>
+
+    <p id="rzStatusMsg" class="rz-footer">
+      Happy puzzling and a very Happy New Year!
+    </p>
+  </div>
+
+  <div class="rz-bot-bar"></div>
+</div>
