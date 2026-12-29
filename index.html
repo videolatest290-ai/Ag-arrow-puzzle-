@@ -995,9 +995,6 @@
             <button id="result-revive-btn" onclick="watchAdToRevive()" class="hidden w-full py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition mb-2.5">
                 🎬 Watch Ad to Revive (+1 ❤️)
             </button>
-            <button id="result-share-btn" onclick="shareVictoryScore()" class="hidden w-full py-2.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-md active:scale-95 transition mb-2.5">
-                📲 Share Win Card (+20 🪙 Daily)
-            </button>
             <button id="result-action-btn" onclick="handleResultAction()" class="w-full py-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
                 Next Level →
             </button>
@@ -2194,27 +2191,6 @@
                 if (statusEl) statusEl.textContent = `✓ Bonus claimed from ${displayCode}!`;
             } catch (e) {
                 showToast('📡 Invite code verify karne ke liye Internet ON karein!');
-            }
-        }
-
-        function shareVictoryScore() {
-            AudioEngine.playClick();
-            const lv = state.mode === 'event' ? `Event ${Math.max(1, state.eventLevel - 1)}` : `Level ${Math.max(1, state.level - 1)}`;
-            const league = getWeeklyLeagueMeta(state.weeklyScore || 0);
-            const msg = `🏆 I just cleared ${lv} in AG ARROW PUZZLE!\n⭐ Score: ${(state.score || 0).toLocaleString()} pts | ${league.name}\nCan you beat my score? Play now: https://videolatest290-ai.github.io/Ag-arrow-puzzle-/`;
-            dispatchNativeOrWebShare(msg, 'AG ARROW PUZZLE Victory!');
-            const todayIso = new Date().toISOString().split('T')[0];
-            if (state.lastShareBonusDate !== todayIso) {
-                const bonus = Number(liveRemoteConfig.minShareBonusCoins) || 20;
-                state.lastShareBonusDate = todayIso;
-                state.goldCoins = (state.goldCoins || 0) + bonus;
-                saveState();
-                updateHomeUI();
-                syncPlayerToFirebase();
-                AudioEngine.playCoin();
-                showToast(`📲 Victory Shared! +${bonus} 🪙 Bonus!`);
-            } else {
-                showToast('📲 Win Card Shared!');
             }
         }
 
@@ -4199,7 +4175,6 @@
                 goldEl.textContent = `+${cg} 🪙 Gold Coins Earned!${mult > 1 ? ` (${mult}x LIVE!)` : ''}`;
                 goldEl.classList.toggle('hidden', !showGold);
             }
-            document.getElementById('result-share-btn')?.classList.toggle('hidden', !isWin);
             safeSetText('result-action-btn', state.mode === 'speed' ? '⚡ Play Speed Rush Again' : (isWin ? 'Next Level →' : 'Try Again 🔄'));
             const reviveBtn = document.getElementById('result-revive-btn');
             if (reviveBtn) {

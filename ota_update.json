@@ -1,11 +1,11 @@
 {
-  "version": 5,
-  "versionName": "1.1.5",
+  "version": 6,
+  "versionName": "1.1.6",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Low-storage & low-bandwidth Firebase Top-30 optimization",
-  "publishedAt": 1798567373412,
+  "notes": "Removed Share Win Card option",
+  "publishedAt": 1798569073196,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "PnUXFQ+VYvLSzoKGXNa4lF3gRWKGJ7PCPbcBFGkNk9H8/h2gVciv7jn+i8SrkWsJO7GeP7+Zi+XUxXbWdQzVR6n531zq7VgXiNUuNRT9bMmLzbpzr2XPoFyXtavsiMxxPEDjPdffwIV7hBTXThjWQU0LOPoiHXhpWceKmkhZ203BTBZ1RZxcnGMYAIJ88aMf74fvscUfwwmiZuoRDROmewv/iYWSTRCWuyBMRbTm4wRqJEZEDPyudv9bnMvRNaHzzePbbXoY6B4wMQ92mroh73dL5zyF1HsfTzT8LoeFOwfMZZGpxF/idcYGvc0jXAhXNjlf5yW0bdZjxr25prlicw=="
+  "signature": "cnkuGNlmk6yQVbKnmic+I+22kt5Gww9j/EXsWuK3I6hSLlureZrIEZQyxB3Sqm1uFa7m3f7DQbgsW9F8QB4b1nr56x5zBgzbeMNuB1zDzMYjmnQq3yykFQTVT+yW7rWXpE5TEuAQM/tqLp5iJHbOZFDg5XsgWX/mRZRLfb3A7iuCc7OOMPk5AyjIkU6QQ5VsTFK3glMs5kpFGbmOBc3/VF2B2Tx+0C/zX4a/IfNQtVU2pr5LsmG0zbbHOi/ChXXazddFfzwxO9B1Ghuz5GvgMBn4lgkQmmy3snVfZqofjzxRT/Klq2RSifTu2r+RFnSh9QiAHHP9EZ0mGTJBRZxoxA=="
 }
