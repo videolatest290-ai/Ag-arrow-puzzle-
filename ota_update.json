@@ -1,11 +1,11 @@
 {
-  "version": 3,
-  "versionName": "1.1.3",
+  "version": 4,
+  "versionName": "1.1.4",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Offline leaderboard cache, reconnect auto-sync & cleaner offline UX",
-  "publishedAt": 1798565144946,
+  "notes": "Weekly Leagues, Referrals, Win Share, 2x Coins Config, Privacy & Rate",
+  "publishedAt": 1798566691534,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "FbqaI0SuP6hgIbJ2HpMQ3J5GDUCMcw7orNvPWxVtlMVTNNTO4u4UAHTCRpKOsbu3g60V380sXW2ItXkvz2Cc6XFkb+kxRbbe222yVnyhctmsa9tMSpFlICq+LTBBsAgE9EcnctV+MCsO7NVu7lHvgIS3DUQ4wEamSGNzBjan6WGErHK5+azh1vVq8Oo+khQHXGX37vwy3Zw2nd6pMASsUYrxuYY8qxpFUEqog35TQcgQkV7WnNPsBgEAOcu+UocgicCXkRXXwF3jAb7Hs0l4Y4pnSkyplera28rUOkNHhhlI9ClKzDZ/UfbHaNH95VovJozneQYD1grBDQnz1lKgow=="
+  "signature": "D3z5SfHibRg26iD3CsQ9332r2UEjixzi6nsfgJBoaC6EWAiqldq88Sq4BI87LudxYegQNQpomTgaE0+rwDRfo+fbyhljUB6Cigsp51kgkBrxSrcQrB9T9GkeKWUU/MMx4cMtrAEcRkFrdybOw1Wgt+wruEI+LHbUyWQ6sw/NJWumS82TlLptv6QO8grYq3QRhINRXpnlP/oFzGXEpbQYe+jmcWQLa5zbSCmvy9siI5/d8n3D7FNPg181K39tWkcFWerr7kd+Kb0qkGDwDSJU/SQWxHhZoI6AC4+M6RXSlmsuvGiDHgsp70e6s4LcKnr2LkyE5aDCEktprFVzz5S0Jw=="
 }

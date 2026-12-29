@@ -408,6 +408,7 @@ img, svg, canvas {
 .bg-cyan-50 { background-color: #ecfeff; }
 .bg-rose-50 { background-color: #fff1f2; }
 .bg-amber-400 { background-color: #fbbf24; }
+.bg-slate-400 { background-color: #94a3b8; }
 .border-amber-400 { border-color: #fbbf24; }
 .border-purple-200 { border-color: #e9d5ff; }
 .border-cyan-200 { border-color: #a5f3fc; }
@@ -431,6 +432,8 @@ img, svg, canvas {
 .text-orange-400 { color: #fb923c; }
 .bg-orange-600 { background-color: #ea580c; }
 .to-emerald-500 { --tw-gradient-to: #10b981; }
+.text-slate-300 { color: #cbd5e1; }
+.mt-4 { margin-top: 1rem; }
 .opacity-30 { opacity: 0.3; }
 .opacity-50 { opacity: 0.5; }
 

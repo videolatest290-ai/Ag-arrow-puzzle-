@@ -422,6 +422,12 @@
                 </button>
             </div>
 
+            <!-- Live GitHub Promo / Weekend 2x Coins Banner -->
+            <div id="live-promo-banner" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-2xl shadow-md flex items-center justify-center gap-1.5 text-[11px] font-black">
+                <span>🪙</span>
+                <span id="live-promo-text" class="truncate">2x Gold Coins Weekend Live!</span>
+            </div>
+
             <!-- Silent OTA Live Update Ready Banner (No Play Store Needed) -->
             <div id="ota-update-banner" onclick="applyOtaUpdateNow()" class="hidden cursor-pointer bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-1.5 rounded-2xl shadow-md border border-emerald-200 flex items-center justify-between gap-2 animate-pop">
                 <div class="flex items-center gap-1.5 min-w-0">
@@ -769,6 +775,16 @@
                 <button id="tab-weekly" onclick="switchLeaderboardPeriod('weekly')" class="py-1.5 rounded-lg text-xs font-bold text-slate-500">Weekly</button>
                 <button id="tab-monthly" onclick="switchLeaderboardPeriod('monthly')" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs">Monthly</button>
             </div>
+            <div id="weekly-league-card" class="bg-slate-900 text-white rounded-2xl p-2.5 mb-2.5 shadow-sm">
+                <div class="flex items-center justify-between text-xs font-black mb-1">
+                    <span id="weekly-league-title">🥉 Bronze League</span>
+                    <span id="weekly-league-pts" class="text-[10px] font-extrabold text-amber-300">0 / 500 pts</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="weekly-league-bar" class="h-full bg-amber-400 rounded-full" style="width:0%"></div>
+                </div>
+                <div id="weekly-league-sub" class="text-[9px] font-bold text-slate-300 mt-1">Clear boards this week to climb to Silver League!</div>
+            </div>
             <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 mb-2.5 text-[10px] font-extrabold text-slate-700 text-center">
                 🔒 Monthly Cash Prizes: Coming Soon!
             </div>
@@ -803,6 +819,10 @@
                 <div id="username-status-msg" class="text-[10px] font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
                     <span>✓</span>
                     <span>Unique Username • Ek baar save hone ke baad change nahi hoga</span>
+                </div>
+                <div class="mt-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold text-slate-600">
+                    <span>☁️ Cloud Backup</span>
+                    <span class="text-emerald-700 font-extrabold">Auto-Sync + Device ON</span>
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-2 mb-2 text-center">
@@ -844,6 +864,20 @@
                     </div>
                 </div>
                 <div id="stat-prize-won-sub" class="text-[10px] font-semibold text-slate-500 mt-1">Coming Soon • Wallet feature abhi locked hai!</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 mb-3">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="text-xs font-black text-blue-900">🎁 Refer &amp; Earn +50 🪙</div>
+                    <span id="profile-invite-code" class="text-[10px] font-black bg-white border border-blue-200 text-blue-700 px-2 py-0.5 rounded-full">AG-000000</span>
+                </div>
+                <div class="flex gap-2 mb-2">
+                    <button onclick="shareInviteLink()" class="flex-1 bg-blue-600 text-white text-[11px] font-extrabold py-1.5 px-3 rounded-xl active:scale-95 transition">📲 Share Link (+25 🪙)</button>
+                </div>
+                <div id="invite-redeem-row" class="flex gap-2">
+                    <input id="invite-code-input" type="text" maxlength="12" placeholder="Friend Code (e.g. AG-123456)" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 uppercase" />
+                    <button id="invite-claim-btn" onclick="claimInviteCode()" class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl active:scale-95 transition">Claim</button>
+                </div>
+                <div id="invite-status-msg" class="text-[10px] font-bold text-blue-700 mt-1">Friend ka invite code daalne par bonus +50 🪙 milega!</div>
             </div>
             <div class="text-xs font-black text-slate-800 mb-2">🏅 Achievements</div>
             <div id="achievements-list" class="space-y-1.5"></div>
@@ -902,6 +936,10 @@
                     <span class="text-xs font-bold text-slate-700">📳 Haptic Vibration</span>
                     <button id="toggle-vibe-btn" onclick="toggleVibrationSetting()" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold">ON</button>
                 </div>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span class="text-xs font-bold text-slate-700">🔔 Daily Reminder</span>
+                    <button id="toggle-reminder-btn" onclick="toggleDailyReminderSetting()" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold">ON</button>
+                </div>
                 <button onclick="openThemesModal()" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold">
                     🎨 Change Arrow Theme
                 </button>
@@ -911,6 +949,10 @@
                 <button id="check-ota-btn" onclick="checkGameUpdateManual()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
                     ⬇️ Check for Game Update
                 </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openRateModal(true)" class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold active:scale-95 transition">⭐ Rate App</button>
+                    <button onclick="openPrivacyModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold active:scale-95 transition">🛡️ Privacy</button>
+                </div>
                 <div id="settings-version-badge" class="text-center text-[10px] font-bold text-slate-400 pt-1">
                     App v1.1 • Up to date
                 </div>
@@ -953,12 +995,51 @@
             <button id="result-revive-btn" onclick="watchAdToRevive()" class="hidden w-full py-3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition mb-2.5">
                 🎬 Watch Ad to Revive (+1 ❤️)
             </button>
+            <button id="result-share-btn" onclick="shareVictoryScore()" class="hidden w-full py-2.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-md active:scale-95 transition mb-2.5">
+                📲 Share Win Card (+20 🪙 Daily)
+            </button>
             <button id="result-action-btn" onclick="handleResultAction()" class="w-full py-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
                 Next Level →
             </button>
             <button onclick="exitToHome()" class="mt-2.5 text-xs font-bold text-slate-400 hover:text-slate-600">
                 🏠 Back to Home
             </button>
+        </div>
+    </div>
+
+    <!-- ==================== 9. PLAY STORE RATE PROMPT MODAL ==================== -->
+    <div id="rate-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 text-center shadow-2xl animate-pop">
+            <div class="text-5xl mb-2">⭐</div>
+            <h3 class="text-lg font-black text-slate-900">Enjoying AG ARROW PUZZLE?</h3>
+            <p class="text-xs font-semibold text-slate-500 mt-1.5 mb-4">
+                Agar aapko humare puzzles pasand aa rahe hain, to Play Store par 5-Star rating zaroor dein! Aapka support humein naye levels &amp; updates laane mein madad karta hai.
+            </p>
+            <button onclick="rateOnPlayStore()" class="w-full py-3 rounded-full bg-amber-500 text-white font-black text-sm shadow-md active:scale-95 transition mb-2">
+                ⭐ Rate 5 Stars Now
+            </button>
+            <button onclick="closeAllModals()" class="w-full py-2 text-xs font-bold text-slate-400">
+                Maybe Later
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 10. PRIVACY POLICY MODAL ==================== -->
+    <div id="privacy-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl animate-pop max-h-[85dvh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-black text-slate-900">🛡️ Privacy Policy</h3>
+                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+            </div>
+            <div class="space-y-2 text-[11px] font-semibold text-slate-600 text-left">
+                <p><strong class="text-slate-900">AG ARROW PUZZLE</strong> (Package: <code>com.arrow.aadil</code>) aapki privacy ka poora dhyan rakhta hai.</p>
+                <p><strong class="text-slate-900">1. Game Progress:</strong> Aapka Level, Score, Gold Coins, Themes aur Username device storage, Android Auto-Backup aur Firebase Leaderboard mein save hota hai.</p>
+                <p><strong class="text-slate-900">2. Ads &amp; Analytics:</strong> Hum Google AdMob use karte hain (Banner, Interstitial, Rewarded Ads) jo ad delivery ke liye standard device ad ID use kar sakta hai.</p>
+                <p><strong class="text-slate-900">3. Live Events &amp; Updates:</strong> App sirf GitHub Pages (videolatest290-ai.github.io/Ag-arrow-puzzle-/) se signed web updates, live banner aur event config fetch karta hai.</p>
+                <p><strong class="text-slate-900">4. Notifications:</strong> Daily Reminder notification sirf local device alarm par chalti hai (server data nahi bhejti). Settings se kabhi bhi OFF kar sakte hain.</p>
+                <p><strong class="text-slate-900">5. Contact:</strong> Support ya privacy sawaal ke liye: <strong>videolatest290@gmail.com</strong></p>
+            </div>
+            <button onclick="closeAllModals()" class="mt-4 w-full py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold">Close</button>
         </div>
     </div>
 
@@ -1011,6 +1092,11 @@
             themesCoinResetV1: false,
             goldCoinEconomyV1: false,
             dailyStreak: 0,
+            redeemedInviteCode: '',
+            lastShareBonusDate: '',
+            firstInviteShareDone: false,
+            ratePromptShown: false,
+            reminderEnabled: true,
             difficulty: 'normal',
             liningHighlight: true,
             dailyCompletedDate: '',
@@ -1956,6 +2042,229 @@
             return { label: '🥉 Rookie', short: 'Rookie' };
         }
 
+        function getWeeklyLeagueMeta(weeklyPts = 0) {
+            const pts = Math.max(0, Number(weeklyPts) || 0);
+            if (pts >= 10000) return { name: 'Master League', icon: '👑', short: '👑 Master', min: 10000, nextMin: 10000, nextName: 'Top Tier', pct: 100 };
+            if (pts >= 4000) return { name: 'Diamond League', icon: '💎', short: '💎 Diamond', min: 4000, nextMin: 10000, nextName: 'Master', pct: Math.round(((pts - 4000) / 6000) * 100) };
+            if (pts >= 1500) return { name: 'Gold League', icon: '🥇', short: '🥇 Gold', min: 1500, nextMin: 4000, nextName: 'Diamond', pct: Math.round(((pts - 1500) / 2500) * 100) };
+            if (pts >= 500) return { name: 'Silver League', icon: '🥈', short: '🥈 Silver', min: 500, nextMin: 1500, nextName: 'Gold', pct: Math.round(((pts - 500) / 1000) * 100) };
+            return { name: 'Bronze League', icon: '🥉', short: '🥉 Bronze', min: 0, nextMin: 500, nextName: 'Silver', pct: Math.round((pts / 500) * 100) };
+        }
+
+        const LIVE_CONFIG_GITHUB_URL = 'https://videolatest290-ai.github.io/Ag-arrow-puzzle-/live_config.json';
+        let liveRemoteConfig = { coinMultiplier: 1, autoWeekendDoubleCoins: false, promoText: '', minShareBonusCoins: 20 };
+
+        function getActiveCoinMultiplier() {
+            const cfgMult = Number(liveRemoteConfig.coinMultiplier) || 1;
+            const day = new Date().getDay();
+            const isWeekend = (day === 0 || day === 6);
+            if (liveRemoteConfig.autoWeekendDoubleCoins && isWeekend) {
+                return Math.max(2, cfgMult);
+            }
+            return Math.max(1, Math.min(5, cfgMult));
+        }
+
+        function applyLivePromoBannerUI() {
+            const banner = document.getElementById('live-promo-banner');
+            const txt = document.getElementById('live-promo-text');
+            if (!banner || !txt) return;
+            const mult = getActiveCoinMultiplier();
+            const customPromo = (liveRemoteConfig.promoText || '').trim();
+            if (customPromo) {
+                txt.textContent = customPromo;
+                banner.classList.remove('hidden');
+            } else if (mult > 1) {
+                txt.textContent = `🪙 ${mult}x Gold Coins Event Live! (+${10 * mult} Coins / Level)`;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function applyLiveConfigObj(cfg) {
+            if (!cfg || typeof cfg !== 'object') return;
+            liveRemoteConfig = Object.assign({ coinMultiplier: 1, autoWeekendDoubleCoins: false, promoText: '', minShareBonusCoins: 20 }, cfg);
+            applyLivePromoBannerUI();
+        }
+
+        window.__onAndroidLiveConfig = function (b64) {
+            try {
+                const raw = decodeUtf8Base64(b64);
+                if (raw) applyLiveConfigObj(JSON.parse(raw));
+            } catch (e) {}
+        };
+
+        function loadLiveConfigFromGitHub() {
+            try {
+                if (window.AndroidAds && typeof window.AndroidAds.fetchLiveConfig === 'function') {
+                    window.AndroidAds.fetchLiveConfig();
+                }
+            } catch (e) {}
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            fetch(`${LIVE_CONFIG_GITHUB_URL}?t=${Date.now()}`, { cache: 'no-store' })
+                .then(r => (r && r.ok ? r.json() : null))
+                .then(cfg => { if (cfg) applyLiveConfigObj(cfg); })
+                .catch(() => {});
+        }
+
+        function getMyInviteCode() {
+            return String(state.guestId || 'GUEST-000000').replace(/^GUEST-/i, 'AG-');
+        }
+
+        function dispatchNativeOrWebShare(text, subject) {
+            if (window.AndroidAds && typeof window.AndroidAds.shareText === 'function') {
+                window.AndroidAds.shareText(text, subject || 'AG ARROW PUZZLE');
+                return true;
+            }
+            if (navigator.share) {
+                navigator.share({ title: subject || 'AG ARROW PUZZLE', text }).catch(() => {});
+                return true;
+            }
+            try {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+            } catch (e) {}
+            return false;
+        }
+
+        function shareInviteLink() {
+            AudioEngine.playClick();
+            const code = getMyInviteCode();
+            const shareMsg = `🎯 Play AG ARROW PUZZLE! Clear unlimited snake-arrow mazes & compete in Weekly Leagues.\nUse my Invite Code *${code}* to claim +50 Gold Coins!\nPlay / Download: https://videolatest290-ai.github.io/Ag-arrow-puzzle-/`;
+            dispatchNativeOrWebShare(shareMsg, 'Join AG ARROW PUZZLE!');
+            if (!state.firstInviteShareDone) {
+                state.firstInviteShareDone = true;
+                state.goldCoins = (state.goldCoins || 0) + 25;
+                saveState();
+                updateHomeUI();
+                syncPlayerToFirebase();
+                AudioEngine.playCoin();
+                showToast('📲 Invite Shared! +25 🪙 Starter Bonus!');
+            } else {
+                showToast(`📲 Invite Code ${code} Ready to Share!`);
+            }
+        }
+
+        async function claimInviteCode() {
+            AudioEngine.playClick();
+            if (state.redeemedInviteCode) {
+                showToast(`✓ Code ${state.redeemedInviteCode} pehle hi claim ho chuka hai!`);
+                return;
+            }
+            const inp = document.getElementById('invite-code-input');
+            const statusEl = document.getElementById('invite-status-msg');
+            const clean = (inp?.value || '').trim().toUpperCase();
+            if (!/^AG-\d{6}$/.test(clean) && !/^GUEST-\d{6}$/.test(clean)) {
+                showToast('Sahi Invite Code dalein (e.g. AG-123456)');
+                return;
+            }
+            const targetGuestId = clean.replace(/^AG-/, 'GUEST-');
+            const displayCode = targetGuestId.replace(/^GUEST-/, 'AG-');
+            if (targetGuestId === state.guestId) {
+                showToast('❌ Apna khud ka Invite Code claim nahi kar sakte!');
+                return;
+            }
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                showToast('📡 Invite code verify karne ke liye Internet ON karein!');
+                return;
+            }
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/players/${encodeURIComponent(targetGuestId)}.json`);
+                if (!res.ok) {
+                    showToast('Verify fail hua — internet check karke try karein!');
+                    return;
+                }
+                const friendData = await res.json();
+                if (!friendData) {
+                    showToast('❌ Yeh Invite Code exist nahi karta!');
+                    return;
+                }
+                state.redeemedInviteCode = displayCode;
+                state.goldCoins = (state.goldCoins || 0) + 50;
+                saveState();
+                updateHomeUI();
+                syncPlayerToFirebase();
+                AudioEngine.playWin();
+                AudioEngine.playCoin();
+                showToast(`🎉 +50 🪙 Referral Bonus Claimed (${displayCode})!`);
+                if (statusEl) statusEl.textContent = `✓ Bonus claimed from ${displayCode}!`;
+            } catch (e) {
+                showToast('📡 Invite code verify karne ke liye Internet ON karein!');
+            }
+        }
+
+        function shareVictoryScore() {
+            AudioEngine.playClick();
+            const lv = state.mode === 'event' ? `Event ${Math.max(1, state.eventLevel - 1)}` : `Level ${Math.max(1, state.level - 1)}`;
+            const league = getWeeklyLeagueMeta(state.weeklyScore || 0);
+            const msg = `🏆 I just cleared ${lv} in AG ARROW PUZZLE!\n⭐ Score: ${(state.score || 0).toLocaleString()} pts | ${league.name}\nCan you beat my score? Play now: https://videolatest290-ai.github.io/Ag-arrow-puzzle-/`;
+            dispatchNativeOrWebShare(msg, 'AG ARROW PUZZLE Victory!');
+            const todayIso = new Date().toISOString().split('T')[0];
+            if (state.lastShareBonusDate !== todayIso) {
+                const bonus = Number(liveRemoteConfig.minShareBonusCoins) || 20;
+                state.lastShareBonusDate = todayIso;
+                state.goldCoins = (state.goldCoins || 0) + bonus;
+                saveState();
+                updateHomeUI();
+                syncPlayerToFirebase();
+                AudioEngine.playCoin();
+                showToast(`📲 Victory Shared! +${bonus} 🪙 Bonus!`);
+            } else {
+                showToast('📲 Win Card Shared!');
+            }
+        }
+
+        function openRateModal(forceManual = false) {
+            AudioEngine.playClick();
+            if (!forceManual) {
+                state.ratePromptShown = true;
+                saveState();
+            }
+            closeAllModals();
+            document.getElementById('rate-modal')?.classList.remove('hidden');
+        }
+
+        function rateOnPlayStore() {
+            AudioEngine.playClick();
+            state.ratePromptShown = true;
+            saveState();
+            closeAllModals();
+            try {
+                if (window.AndroidAds && typeof window.AndroidAds.openPlayStoreReview === 'function') {
+                    window.AndroidAds.openPlayStoreReview();
+                    return;
+                }
+            } catch (e) {}
+            window.open('https://play.google.com/store/apps/details?id=com.arrow.aadil', '_blank');
+        }
+
+        function openPrivacyModal() {
+            AudioEngine.playClick();
+            closeAllModals();
+            document.getElementById('privacy-modal')?.classList.remove('hidden');
+        }
+
+        function toggleDailyReminderSetting() {
+            AudioEngine.playClick();
+            const current = (window.AndroidAds && typeof window.AndroidAds.isDailyReminderEnabled === 'function')
+                ? Boolean(window.AndroidAds.isDailyReminderEnabled())
+                : (state.reminderEnabled !== false);
+            const next = !current;
+            state.reminderEnabled = next;
+            saveState();
+            try {
+                if (window.AndroidAds && typeof window.AndroidAds.setDailyReminderEnabled === 'function') {
+                    window.AndroidAds.setDailyReminderEnabled(next);
+                }
+            } catch (e) {}
+            syncSettingsUI();
+            showToast(next ? '🔔 Daily Puzzle Reminder ON' : '🔕 Daily Reminder OFF');
+        }
+
         function claimDailyGift() {
             const todayIso = new Date().toISOString().split('T')[0];
             if (state.dailyGiftDate === todayIso) {
@@ -2048,6 +2357,16 @@
             safeSetText('stat-perfect-clears', state.perfectClears || 0);
             safeSetText('stat-prizes-won', 'Soon');
             safeSetText('stat-total-prize-money', `₹${state.walletBalance || 0}`);
+            safeSetText('profile-invite-code', getMyInviteCode());
+            const inviteInp = document.getElementById('invite-code-input');
+            const inviteBtn = document.getElementById('invite-claim-btn');
+            const inviteMsg = document.getElementById('invite-status-msg');
+            if (state.redeemedInviteCode) {
+                if (inviteInp) { inviteInp.value = state.redeemedInviteCode; inviteInp.disabled = true; }
+                if (inviteBtn) { inviteBtn.disabled = true; inviteBtn.textContent = 'Claimed ✓'; }
+                if (inviteMsg) inviteMsg.textContent = `✓ Bonus claimed from ${state.redeemedInviteCode}!`;
+            }
+            applyLivePromoBannerUI();
             updateBankButtonUI();
             renderAchievementsList();
         }
@@ -3841,12 +4160,16 @@
             }
             const totalLevelGain = levelEarnedScore + extraBonus;
             addPointsToState(totalLevelGain);
-            state.goldCoins = (state.goldCoins || 0) + 10;
+            const coinGain = 10 * getActiveCoinMultiplier();
+            state.goldCoins = (state.goldCoins || 0) + coinGain;
             levelEarnedScore = 0;
             saveState();
             updateHomeUI();
             syncPlayerToFirebase();
-            setTimeout(() => showResultModal(true, totalLevelGain, customWinMeta), 260);
+            if (state.level >= 2) {
+                try { window.AndroidAds?.requestNotificationPermissionOnce?.(); } catch (e) {}
+            }
+            setTimeout(() => showResultModal(true, totalLevelGain, Object.assign({}, customWinMeta || {}, { coinGain })), 260);
         }
 
         function showResultModal(isWin, bonus = 0, customWinMeta = null) {
@@ -3869,7 +4192,14 @@
             safeSetText('result-subtitle', isWin ? (customWinMeta?.subtitle || `Awesome! +${bonus} Arrow Points saved to your score.`) : 'Level failed — Arrow points reset! Try again.');
             safeSetText('result-total-score', `${state.score.toLocaleString()} pts`);
             const showGold = isWin && (customWinMeta?.showCoins !== false);
-            document.getElementById('result-gold-earned')?.classList.toggle('hidden', !showGold);
+            const goldEl = document.getElementById('result-gold-earned');
+            if (goldEl) {
+                const cg = customWinMeta?.coinGain || (10 * getActiveCoinMultiplier());
+                const mult = getActiveCoinMultiplier();
+                goldEl.textContent = `+${cg} 🪙 Gold Coins Earned!${mult > 1 ? ` (${mult}x LIVE!)` : ''}`;
+                goldEl.classList.toggle('hidden', !showGold);
+            }
+            document.getElementById('result-share-btn')?.classList.toggle('hidden', !isWin);
             safeSetText('result-action-btn', state.mode === 'speed' ? '⚡ Play Speed Rush Again' : (isWin ? 'Next Level →' : 'Try Again 🔄'));
             const reviveBtn = document.getElementById('result-revive-btn');
             if (reviveBtn) {
@@ -3896,6 +4226,9 @@
                     } else {
                         const nextNum = state.mode === 'event' ? state.eventLevel : state.level;
                         generateSolvableLevel(nextNum, state.mode);
+                        if (!state.ratePromptShown && state.level >= 5) {
+                            setTimeout(() => openRateModal(false), 350);
+                        }
                     }
                 } else {
                     const currNum = state.mode === 'event' ? state.eventLevel : state.level;
@@ -3905,7 +4238,7 @@
         }
 
         function closeAllModals() {
-            ['event-modal', 'daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'result-modal'].forEach(id => {
+            ['event-modal', 'daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'result-modal'].forEach(id => {
                 document.getElementById(id)?.classList.add('hidden');
             });
         }
@@ -3941,7 +4274,7 @@
         }
 
         function isAnyGameModalOpen() {
-            const ids = ['daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'result-modal', 'event-modal'];
+            const ids = ['daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'result-modal', 'event-modal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
@@ -4894,6 +5227,14 @@
             const ranked = getRankedPlayersForPeriod(activeLeaderboardTab);
             updateLeaderboardLiveBadge(ranked.length);
 
+            const myWeekly = state.weeklyScore || 0;
+            const league = getWeeklyLeagueMeta(myWeekly);
+            safeSetText('weekly-league-title', league.name ? `${league.icon} ${league.name}` : '🥉 Bronze League');
+            safeSetText('weekly-league-pts', league.nextMin > league.min ? `${myWeekly.toLocaleString()} / ${league.nextMin.toLocaleString()} pts` : `${myWeekly.toLocaleString()} pts (MAX)`);
+            const barEl = document.getElementById('weekly-league-bar');
+            if (barEl) barEl.style.width = `${Math.max(4, Math.min(100, league.pct))}%`;
+            safeSetText('weekly-league-sub', league.nextMin > league.min ? `${Math.max(0, league.nextMin - myWeekly).toLocaleString()} weekly pts left for ${league.nextName} League!` : '👑 Highest Weekly League Reached!');
+
             if (podiumEl) {
                 const top3 = ranked.slice(0, 3);
                 const slots = [
@@ -4941,6 +5282,9 @@
         function renderLeaderboardRow(item, rank) {
             const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
             const rankMeta = getPlayerRankMeta(item.totalScore || item.score || 0);
+            const tierLabel = activeLeaderboardTab === 'weekly'
+                ? getWeeklyLeagueMeta(item.score || 0).short
+                : rankMeta.short;
             const prizeTag = activeLeaderboardTab === 'monthly' && rank <= 3
                 ? `<span class="text-[10px] font-black bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full ml-1">🔒 Soon</span>`
                 : '';
@@ -4953,7 +5297,7 @@
                                 <span class="text-xs font-extrabold text-slate-900 truncate">${item.name} ${item.isMe ? '(You)' : ''}</span>
                                 ${prizeTag}
                             </div>
-                            <div class="text-[9px] font-bold text-slate-400">Lv.${item.level} • ${rankMeta.short}</div>
+                            <div class="text-[9px] font-bold text-slate-400">Lv.${item.level} • ${tierLabel}</div>
                         </div>
                     </div>
                     <span class="text-xs font-black text-amber-600 shrink-0">${item.score.toLocaleString()} pts</span>
@@ -4996,6 +5340,14 @@
         function syncSettingsUI() {
             safeSetText('toggle-sound-btn', state.soundEnabled ? 'ON' : 'OFF');
             safeSetText('toggle-vibe-btn', state.vibrationEnabled ? 'ON' : 'OFF');
+            const remBtn = document.getElementById('toggle-reminder-btn');
+            const remOn = (window.AndroidAds && typeof window.AndroidAds.isDailyReminderEnabled === 'function')
+                ? Boolean(window.AndroidAds.isDailyReminderEnabled())
+                : (state.reminderEnabled !== false);
+            if (remBtn) {
+                remBtn.textContent = remOn ? 'ON' : 'OFF';
+                remBtn.className = `px-3 py-1 rounded-full ${remOn ? 'bg-blue-600' : 'bg-slate-400'} text-white text-xs font-extrabold`;
+            }
             refreshVersionBadge();
         }
 
@@ -5269,6 +5621,7 @@
                 syncPlayerToFirebase();
                 startFirebaseLiveStream();
                 loadLiveEventBannerFromGitHub(!liveBannerAutoShownOnce);
+                loadLiveConfigFromGitHub();
                 try {
                     if (window.AndroidAds && typeof window.AndroidAds.checkForOtaUpdate === 'function') {
                         window.AndroidAds.checkForOtaUpdate();
@@ -5291,6 +5644,7 @@
             startChampionSpotlightLoop();
             refreshVersionBadge();
             loadLiveEventBannerFromGitHub(true);
+            loadLiveConfigFromGitHub();
             try {
                 if (window.AndroidAds && typeof window.AndroidAds.confirmOtaBootOk === 'function') {
                     window.AndroidAds.confirmOtaBootOk();
