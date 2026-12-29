@@ -289,6 +289,7 @@
             color: #cbd5e1;
         }
     </style>
+    <style id="live-banner-dynamic-style"></style>
 </head>
 <body class="h-[100dvh] w-screen flex flex-col justify-between overflow-hidden text-slate-900">
 
@@ -339,6 +340,10 @@
                     clearInterval(tick);
                     setTimeout(function () {
                         if (splashEl) splashEl.classList.add('splash-hide');
+                        window.__splashFinished = true;
+                        if (typeof window.__onSplashFinished === 'function') {
+                            window.__onSplashFinished();
+                        }
                     }, 180);
                 }
             }, 55);
@@ -642,7 +647,8 @@
     <!-- ==================== 3B. SPECIAL FESTIVAL EVENT MODAL ==================== -->
     <div id="event-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
         <div class="w-full max-w-sm animate-pop relative">
-            <button onclick="closeAllModals()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/40 border border-white/20 text-white font-bold flex items-center justify-center active:scale-90 transition">✕</button>
+            <button onclick="closeAllModals()" aria-label="Close" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/40 border border-white/20 text-white font-bold flex items-center justify-center active:scale-90 transition">✕</button>
+            <div id="live-event-card-slot">
             <div class="rz-card">
                 <div class="rz-glow-top"></div>
                 <div class="rz-glow-bot"></div>
@@ -743,6 +749,7 @@
                     <p id="rz-event-footer" class="rz-footer">Keys Collected: 0 • 3 Keys = Special Chest</p>
                 </div>
                 <div class="rz-bot-bar"></div>
+            </div>
             </div>
         </div>
     </div>
@@ -3899,24 +3906,216 @@
             });
         }
 
+        const LIVE_BANNER_GITHUB_URL = 'https://videolatest290-ai.github.io/Ag-arrow-puzzle-/arrowevent.html';
+        let liveBannerLoaded = false;
+        let liveBannerPendingAutoPopup = false;
+        let liveBannerPopupDisabled = false;
+        let liveBannerAutoShownOnce = false;
+        let liveBannerLastRawHash = '';
+
+        function hashStrFast(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36);
+        }
+
+        function decodeUtf8Base64(b64) {
+            try {
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+                let esc = '';
+                for (let i = 0; i < bytes.length; i++) esc += '%' + bytes[i].toString(16).padStart(2, '0');
+                return decodeURIComponent(esc);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function isAnyGameModalOpen() {
+            const ids = ['daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'result-modal', 'event-modal'];
+            return ids.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+        }
+
+        function maybeAutoShowLiveBanner() {
+            if (!liveBannerLoaded || !liveBannerPendingAutoPopup || liveBannerPopupDisabled || liveBannerAutoShownOnce) return;
+            if (!window.__splashFinished) return;
+            const homeEl = document.getElementById('home-screen');
+            const gameEl = document.getElementById('game-screen');
+            if (homeEl && !homeEl.classList.contains('hidden') && (!gameEl || gameEl.classList.contains('hidden')) && !isAnyGameModalOpen()) {
+                liveBannerAutoShownOnce = true;
+                liveBannerPendingAutoPopup = false;
+                document.getElementById('event-modal')?.classList.remove('hidden');
+            }
+        }
+        window.__onSplashFinished = maybeAutoShowLiveBanner;
+
+        function bindLiveBannerCtas(containerEl) {
+            if (!containerEl) return;
+            const ctas = containerEl.querySelectorAll('.rz-cta, [data-event-join], [data-live-cta], button, a');
+            ctas.forEach(btn => {
+                const action = (btn.getAttribute('data-action') || '').toLowerCase();
+                btn.removeAttribute('onclick');
+                if (btn.tagName === 'A') {
+                    const href = btn.getAttribute('href') || '';
+                    if (!href || href === './' || href === '#' || href.indexOf('Ag-arrow-puzzle-') !== -1) {
+                        btn.setAttribute('href', 'javascript:void(0)');
+                    }
+                }
+                btn.addEventListener('click', (ev) => {
+                    if (action === 'close') {
+                        ev.preventDefault();
+                        closeAllModals();
+                        return;
+                    }
+                    const href = btn.tagName === 'A' ? (btn.getAttribute('href') || '') : '';
+                    if (href && href.startsWith('https://')) {
+                        return;
+                    }
+                    ev.preventDefault();
+                    if (btn.dataset.joining === '1') return;
+                    btn.dataset.joining = '1';
+                    try { AudioEngine.playClick(); } catch (e) {}
+                    btn.classList.add('joined');
+                    const txtSpan = btn.querySelector('.rz-btn-txt');
+                    if (txtSpan) {
+                        txtSpan.dataset.origTxt = txtSpan.textContent;
+                        txtSpan.textContent = 'EVENT JOINED! GOOD LUCK 🎉';
+                    }
+                    const statusEl = containerEl.querySelector('#rzStatusMsg');
+                    if (statusEl) {
+                        statusEl.dataset.origMsg = statusEl.textContent;
+                        statusEl.textContent = 'You are in! Enjoy the celebration.';
+                        statusEl.style.color = '#e2b94f';
+                    }
+                    setTimeout(() => {
+                        btn.dataset.joining = '0';
+                        btn.classList.remove('joined');
+                        if (txtSpan && txtSpan.dataset.origTxt) txtSpan.textContent = txtSpan.dataset.origTxt;
+                        if (statusEl && statusEl.dataset.origMsg) {
+                            statusEl.textContent = statusEl.dataset.origMsg;
+                            statusEl.style.color = '';
+                        }
+                        joinFestivalEvent();
+                    }, 550);
+                });
+            });
+        }
+
+        function applyLiveEventBannerHtml(rawHtml, autoPopup) {
+            if (!rawHtml || typeof rawHtml !== 'string') return false;
+            const trimmed = rawHtml.trim();
+            if (!trimmed || trimmed.length < 40) return false;
+
+            if (trimmed.indexOf('LIVE_POPUP_OFF') !== -1 || /data-live-popup\s*=\s*["']off["']/i.test(trimmed)) {
+                liveBannerPopupDisabled = true;
+                return false;
+            }
+            liveBannerPopupDisabled = false;
+
+            const newHash = hashStrFast(trimmed);
+            const slot = document.getElementById('live-event-card-slot');
+            if (!slot) return false;
+
+            if (newHash !== liveBannerLastRawHash) {
+                const doc = new DOMParser().parseFromString(trimmed, 'text/html');
+                doc.querySelectorAll('script, iframe, object, embed').forEach(n => n.remove());
+
+                const cssChunks = [];
+                doc.querySelectorAll('style').forEach(st => {
+                    const cleaned = (st.textContent || '').replace(/@import\s+url\([^)]+\)\s*;?/gi, '');
+                    if (cleaned.trim()) cssChunks.push(cleaned);
+                    st.remove();
+                });
+                const dynStyleEl = document.getElementById('live-banner-dynamic-style');
+                if (dynStyleEl) {
+                    dynStyleEl.textContent = cssChunks.join('\n');
+                }
+
+                const cardNode = doc.querySelector('.rz-card') || doc.querySelector('.event-wrap') || doc.body;
+                if (!cardNode) return false;
+
+                let rootClone;
+                if (cardNode === doc.body) {
+                    rootClone = document.createElement('div');
+                    rootClone.className = 'rz-card';
+                    Array.from(doc.body.childNodes).forEach(ch => rootClone.appendChild(ch.cloneNode(true)));
+                } else {
+                    rootClone = cardNode.cloneNode(true);
+                }
+
+                rootClone.querySelectorAll('*').forEach(el => {
+                    Array.from(el.attributes).forEach(attr => {
+                        if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+                    });
+                });
+                Array.from(rootClone.attributes).forEach(attr => {
+                    if (/^on/i.test(attr.name)) rootClone.removeAttribute(attr.name);
+                });
+
+                slot.innerHTML = '';
+                slot.appendChild(rootClone);
+                bindLiveBannerCtas(slot);
+                liveBannerLoaded = true;
+                liveBannerLastRawHash = newHash;
+            }
+
+            if (autoPopup) {
+                liveBannerPendingAutoPopup = true;
+                maybeAutoShowLiveBanner();
+            }
+            return true;
+        }
+
+        window.__onAndroidLiveBanner = function (b64) {
+            const html = decodeUtf8Base64(b64);
+            if (html) applyLiveEventBannerHtml(html, true);
+        };
+
+        function loadLiveEventBannerFromGitHub(autoPopup) {
+            const url = `${LIVE_BANNER_GITHUB_URL}?t=${Date.now()}`;
+            try {
+                if (window.AndroidAds && typeof window.AndroidAds.fetchLiveEventBanner === 'function') {
+                    window.AndroidAds.fetchLiveEventBanner();
+                }
+            } catch (e) {}
+
+            fetch(url, { cache: 'no-store' })
+                .then(res => (res && res.ok ? res.text() : ''))
+                .then(text => {
+                    if (text) applyLiveEventBannerHtml(text, autoPopup);
+                })
+                .catch(() => {});
+        }
+
         function openEventModal() {
             AudioEngine.playClick();
-            const now = new Date();
-            const fest = getCurrentIndianFestival(now);
-            const m = now.getMonth();
-            safeSetText('rz-event-badge', fest.badge || 'LIMITED TIME FESTIVAL');
-            if (m === 11 || m === 0) {
-                safeSetText('rz-event-title-main', m === 11 && now.getDate() < 26 ? 'WINTER' : 'NEW YEAR');
-            } else {
-                safeSetText('rz-event-title-main', (fest.shortName || 'FESTIVAL').toUpperCase());
+            if (!liveBannerLoaded) {
+                const now = new Date();
+                const fest = getCurrentIndianFestival(now);
+                const m = now.getMonth();
+                safeSetText('rz-event-badge', fest.badge || 'LIMITED TIME FESTIVAL');
+                if (m === 11 || m === 0) {
+                    safeSetText('rz-event-title-main', m === 11 && now.getDate() < 26 ? 'WINTER' : 'NEW YEAR');
+                } else {
+                    safeSetText('rz-event-title-main', (fest.shortName || 'FESTIVAL').toUpperCase());
+                }
+                safeSetText('rz-event-title-sub', 'SPECIAL EVENT');
+                safeSetText('rz-event-tagline', `${fest.icon} Clear arrows in ${fest.title} boards & unlock chests!`);
+                safeSetText('rz-chest-name', fest.rewardName || 'Grand Bonus');
+                safeSetText('rz-lv-bonus', `+${fest.bonusPts} pts`);
+                safeSetText('rz-hints-bonus', `+${fest.milestoneHints} 💡`);
+                safeSetText('rz-event-footer', `Your Keys: 🔑 ${state.eventKeys || 0} • Ends in ${getFestivalCountdownText(now)}`);
             }
-            safeSetText('rz-event-title-sub', 'SPECIAL EVENT');
-            safeSetText('rz-event-tagline', `${fest.icon} Clear arrows in ${fest.title} boards & unlock chests!`);
-            safeSetText('rz-chest-name', fest.rewardName || 'Grand Bonus');
-            safeSetText('rz-lv-bonus', `+${fest.bonusPts} pts`);
-            safeSetText('rz-hints-bonus', `+${fest.milestoneHints} 💡`);
-            safeSetText('rz-event-footer', `Your Keys: 🔑 ${state.eventKeys || 0} • Ends in ${getFestivalCountdownText(now)}`);
             document.getElementById('event-modal')?.classList.remove('hidden');
+            loadLiveEventBannerFromGitHub(false);
         }
 
         function joinFestivalEvent() {
@@ -4956,6 +5155,7 @@
             startAnimationLoop();
             startChampionSpotlightLoop();
             refreshVersionBadge();
+            loadLiveEventBannerFromGitHub(true);
             try {
                 if (window.AndroidAds && typeof window.AndroidAds.confirmOtaBootOk === 'function') {
                     window.AndroidAds.confirmOtaBootOk();
@@ -4964,6 +5164,10 @@
             if (typeof window.__markSplashReady === 'function') {
                 window.__markSplashReady();
             }
+            setTimeout(() => {
+                window.__splashFinished = true;
+                maybeAutoShowLiveBanner();
+            }, 2500);
         };
     </script>
 </body>

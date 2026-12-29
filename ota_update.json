@@ -1,11 +1,11 @@
 {
-  "version": 0,
-  "versionName": "1.1",
+  "version": 1,
+  "versionName": "1.1.1",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Baseline v1.1 synced with GitHub Pages",
-  "publishedAt": 1798562760328,
+  "notes": "Live Pop Banner synced from arrowevent.html",
+  "publishedAt": 1798563424663,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "V/VImNV+7eodtgM2R87DKju8gpgvGeJ4Sp5cYk9hwe6pdwsyjYWtpiXX+OtW6DnrhVOR6TLhhpifIOMkVl5U0vGUq862L9/ZoaLqL0RFP1U3fQT+3ulq+sQerH72wZB5Yu0U3JRwMYvgeScCJuiarf4TgCzzkFxrxEurA3P7A4/H2rqrg/L8Hpw05e7J5HR05lPPBapo981LMGtbAwS11GQeeWPAaAhseQX4jty9CJurNC7Db1D0WEtd3M+HvCSb0sDo+cfkglIg9rGfto52CTP6H65SrVMSspEOTUp2VlUkyevXwQ3+LfKZugShXqxHulsG9xV+ycp2tPCHgPLIDA=="
+  "signature": "MZhPEqcz4ba6B7ZF7bCJG9iem05X5z1yV9cPE+HgrJxdLiivAoYHcgWzUrVnv6itMPqPS9YGd/D9pVUnVay3u+UssJ735O12YeSi0Y2zv0ObWkVKaTLcp7NSykzQqgYTLam8S+ejMq2Qt1n4sjZbg1YKzyYjt9uEiy1Q5szyUMnF+qh0jMDDSwsHRRKTQ2s2i9kuXOTXp1+4hjLs2jsM1eyqlBacg5FEile2vk30nARxaZfOnjhqRAv2Yrzr6t2pHFo6F2R1d/igrBfoTZUXg6P91ckO0mqbtEU7czCkIXgP0Zt6bUozenLGn9bBiskek4yv83xpmlgmletbemcEZg=="
 }
