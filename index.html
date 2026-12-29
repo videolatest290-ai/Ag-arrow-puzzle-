@@ -4519,7 +4519,7 @@
             renderLeaderboard();
             document.getElementById('leaderboard-modal').classList.remove('hidden');
             syncPlayerToFirebase();
-            fetchLeaderboardSnapshot();
+            fetchLeaderboardSnapshot(true);
         }
         function openStatsModal() { AudioEngine.playClick(); updateHomeUI(); document.getElementById('stats-modal').classList.remove('hidden'); }
         function openSettingsModal() { AudioEngine.playClick(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); }
@@ -4774,9 +4774,24 @@
             } catch (e) {}
         }
 
+        const LEADERBOARD_FETCH_TTL_MS = 180000; // 3-min cache to save Spark free-tier bandwidth
+        let lastLeaderboardFetchAt = 0;
+        let lastFirebaseSyncSig = '';
+
         function saveCachedLeaderboard() {
             try {
-                localStorage.setItem(LEADERBOARD_CACHE_KEY, JSON.stringify(livePlayersMap || {}));
+                // Keep only Top 30 players in local cache to prevent storage bloat
+                const entries = Object.entries(livePlayersMap || {}).filter(([, v]) => v && typeof v === 'object');
+                entries.sort((a, b) => (Number(b[1].score) || 0) - (Number(a[1].score) || 0));
+                const pruned = {};
+                for (const [k, v] of entries.slice(0, 30)) {
+                    pruned[k] = v;
+                }
+                if (state.guestId && livePlayersMap[state.guestId]) {
+                    pruned[state.guestId] = livePlayersMap[state.guestId];
+                }
+                livePlayersMap = pruned;
+                localStorage.setItem(LEADERBOARD_CACHE_KEY, JSON.stringify(pruned));
             } catch (e) {}
         }
 
@@ -4815,8 +4830,8 @@
 
         function buildMyPlayerPayload() {
             ensurePeriodBuckets();
+            // Compact payload (~65% smaller) containing only fields used by Leaderboard & Invite verification
             return {
-                guestId: state.guestId,
                 playerName: state.playerName || state.guestId,
                 score: state.score || 0,
                 dailyScore: state.dailyScore || 0,
@@ -4826,28 +4841,21 @@
                 weeklyKey: state.weeklyKey,
                 monthlyKey: state.monthlyKey,
                 level: state.level || 1,
-                arrowsCleared: state.arrowsClearedTotal || 0,
-                goldCoins: state.goldCoins || 0,
-                rockets: state.rockets || 0,
-                totalStars: state.totalStars || 0,
-                perfectClears: state.perfectClears || 0,
-                bestSpeedRushScore: state.bestSpeedRushScore || 0,
-                rocketsUsedTotal: state.rocketsUsedTotal || 0,
-                eventLevel: state.eventLevel || 1,
-                eventKeys: state.eventKeys || 0,
-                dailyStreak: state.dailyStreak || 0,
-                selectedTheme: state.selectedTheme || 'classic',
-                unlockedThemes: state.unlockedThemes || ['classic'],
                 updatedAt: Date.now()
             };
         }
 
-        async function syncPlayerToFirebase() {
+        async function syncPlayerToFirebase(force = false) {
             if (!state.guestId) return;
             const payload = buildMyPlayerPayload();
-            livePlayersMap[state.guestId] = payload;
+            livePlayersMap[state.guestId] = Object.assign({ guestId: state.guestId }, payload);
             if (typeof navigator !== 'undefined' && navigator.onLine === false) {
                 firebaseStatus = 'offline';
+                onLivePlayersUpdated();
+                return;
+            }
+            const syncSig = `${payload.playerName}|${payload.score}|${payload.dailyScore}|${payload.weeklyScore}|${payload.monthlyScore}|${payload.level}`;
+            if (!force && syncSig === lastFirebaseSyncSig && firebaseStatus === 'live') {
                 onLivePlayersUpdated();
                 return;
             }
@@ -4860,6 +4868,7 @@
                 if (res.status === 401 || res.status === 403) {
                     firebaseStatus = 'auth_error';
                 } else if (res.ok) {
+                    lastFirebaseSyncSig = syncSig;
                     firebaseStatus = 'live';
                     saveCachedLeaderboard();
                 }
@@ -4870,14 +4879,24 @@
             }
         }
 
-        async function fetchLeaderboardSnapshot() {
+        async function fetchLeaderboardSnapshot(force = false) {
             if (typeof navigator !== 'undefined' && navigator.onLine === false) {
                 firebaseStatus = 'offline';
                 onLivePlayersUpdated();
                 return;
             }
+            const minGap = force ? 25000 : LEADERBOARD_FETCH_TTL_MS;
+            if (lastLeaderboardFetchAt > 0 && (Date.now() - lastLeaderboardFetchAt) < minGap && Object.keys(livePlayersMap || {}).length > 1) {
+                onLivePlayersUpdated();
+                return;
+            }
             try {
-                const res = await fetch(`${FIREBASE_DB_URL}/players.json`);
+                // Use indexed Top-30 query first to minimize Firebase download bandwidth
+                let res = await fetch(`${FIREBASE_DB_URL}/players.json?orderBy=%22score%22&limitToLast=30`);
+                if (res.status === 400) {
+                    // Fallback if .indexOn:["score"] is not yet added in Firebase Console Rules
+                    res = await fetch(`${FIREBASE_DB_URL}/players.json`);
+                }
                 if (res.status === 401 || res.status === 403) {
                     firebaseStatus = 'auth_error';
                     onLivePlayersUpdated();
@@ -4890,7 +4909,8 @@
                 }
                 const data = await res.json();
                 livePlayersMap = (data && typeof data === 'object') ? data : {};
-                livePlayersMap[state.guestId] = buildMyPlayerPayload();
+                livePlayersMap[state.guestId] = Object.assign({ guestId: state.guestId }, buildMyPlayerPayload());
+                lastLeaderboardFetchAt = Date.now();
                 saveCachedLeaderboard();
                 firebaseStatus = 'live';
                 onLivePlayersUpdated();
@@ -4901,77 +4921,8 @@
         }
 
         function startFirebaseLiveStream() {
-            if (firebaseEventSource) {
-                try { firebaseEventSource.close(); } catch (e) {}
-                firebaseEventSource = null;
-            }
-            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-                firebaseStatus = 'offline';
-                onLivePlayersUpdated();
-                return;
-            }
-            if (typeof EventSource === 'undefined') {
-                fetchLeaderboardSnapshot();
-                return;
-            }
-            try {
-                const es = new EventSource(`${FIREBASE_DB_URL}/players.json`);
-                firebaseEventSource = es;
-
-                const applyPathChange = (path, data, isPatch) => {
-                    if (!path || path === '/') {
-                        livePlayersMap = (data && typeof data === 'object') ? data : {};
-                    } else {
-                        const parts = path.split('/').filter(Boolean);
-                        const playerId = parts[0];
-                        if (!playerId) return;
-                        if (parts.length === 1) {
-                            if (data === null) {
-                                delete livePlayersMap[playerId];
-                            } else if (isPatch && livePlayersMap[playerId]) {
-                                Object.assign(livePlayersMap[playerId], data);
-                            } else if (typeof data === 'object') {
-                                livePlayersMap[playerId] = data;
-                            }
-                        } else if (parts.length === 2 && livePlayersMap[playerId]) {
-                            livePlayersMap[playerId][parts[1]] = data;
-                        }
-                    }
-                    saveCachedLeaderboard();
-                    firebaseStatus = 'live';
-                    onLivePlayersUpdated();
-                };
-
-                es.addEventListener('put', (e) => {
-                    try {
-                        const msg = JSON.parse(e.data);
-                        applyPathChange(msg.path, msg.data, false);
-                    } catch (err) {}
-                });
-                es.addEventListener('patch', (e) => {
-                    try {
-                        const msg = JSON.parse(e.data);
-                        applyPathChange(msg.path, msg.data, true);
-                    } catch (err) {}
-                });
-                es.onerror = () => {
-                    try { es.close(); } catch (err) {}
-                    firebaseEventSource = null;
-                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-                        firebaseStatus = 'offline';
-                        onLivePlayersUpdated();
-                        return;
-                    }
-                    fetchLeaderboardSnapshot();
-                    setTimeout(() => {
-                        if (!firebaseEventSource && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-                            startFirebaseLiveStream();
-                        }
-                    }, 15000);
-                };
-            } catch (e) {
-                fetchLeaderboardSnapshot();
-            }
+            // Avoid persistent EventSource sockets to stay well under Spark free-tier 100-connection & 10GB limits
+            fetchLeaderboardSnapshot(false);
         }
 
         function getRankedPlayersForPeriod(period) {

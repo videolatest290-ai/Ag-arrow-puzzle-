@@ -1,11 +1,11 @@
 {
-  "version": 4,
-  "versionName": "1.1.4",
+  "version": 5,
+  "versionName": "1.1.5",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "Weekly Leagues, Referrals, Win Share, 2x Coins Config, Privacy & Rate",
-  "publishedAt": 1798566691534,
+  "notes": "Low-storage & low-bandwidth Firebase Top-30 optimization",
+  "publishedAt": 1798567373412,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "D3z5SfHibRg26iD3CsQ9332r2UEjixzi6nsfgJBoaC6EWAiqldq88Sq4BI87LudxYegQNQpomTgaE0+rwDRfo+fbyhljUB6Cigsp51kgkBrxSrcQrB9T9GkeKWUU/MMx4cMtrAEcRkFrdybOw1Wgt+wruEI+LHbUyWQ6sw/NJWumS82TlLptv6QO8grYq3QRhINRXpnlP/oFzGXEpbQYe+jmcWQLa5zbSCmvy9siI5/d8n3D7FNPg181K39tWkcFWerr7kd+Kb0qkGDwDSJU/SQWxHhZoI6AC4+M6RXSlmsuvGiDHgsp70e6s4LcKnr2LkyE5aDCEktprFVzz5S0Jw=="
+  "signature": "PnUXFQ+VYvLSzoKGXNa4lF3gRWKGJ7PCPbcBFGkNk9H8/h2gVciv7jn+i8SrkWsJO7GeP7+Zi+XUxXbWdQzVR6n531zq7VgXiNUuNRT9bMmLzbpzr2XPoFyXtavsiMxxPEDjPdffwIV7hBTXThjWQU0LOPoiHXhpWceKmkhZ203BTBZ1RZxcnGMYAIJ88aMf74fvscUfwwmiZuoRDROmewv/iYWSTRCWuyBMRbTm4wRqJEZEDPyudv9bnMvRNaHzzePbbXoY6B4wMQ92mroh73dL5zyF1HsfTzT8LoeFOwfMZZGpxF/idcYGvc0jXAhXNjlf5yW0bdZjxr25prlicw=="
 }
