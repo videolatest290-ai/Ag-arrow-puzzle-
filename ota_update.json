@@ -1,11 +1,11 @@
 {
-  "version": 9,
-  "versionName": "1.2.9",
+  "version": 10,
+  "versionName": "1.2.10",
   "minAppVersionCode": 2,
   "forceReload": false,
-  "notes": "App v1.2 release sync",
-  "publishedAt": 1798728817977,
+  "notes": "Rocket 1-Ad fallback and Play Store share link",
+  "publishedAt": 1798736013163,
   "indexUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/index.html",
   "stylesUrl": "https://videolatest290-ai.github.io/Ag-arrow-puzzle-/styles.css",
-  "signature": "HhYXeh3vKGooHwQF2EaSvMutDg8JcmwU0aupIiXa0JAE2K7MuYRmaFoVpWOlU2PVcP7NEZQnyLOpTJSo8e/+BNCfMJQgf1ZV+B/3ajZm6l7lgTONP8GWVnC2Rek6dHMilqV7OLVCrEmJmNfEX3JayZM6tttYslZzH5JwFlmnf8DAHQGdsU9XWMWzKcthdx+/wC0MxtgzDS0S5XyF6TmspcvUpOMBuPHQ5zkV76AP0hfiGzDY2wEzKSDOmDSeXm540bRxEaeDJSWawWhRu+use/a5s4ygHL8P5Yg//xTrtw3vOcbRXtDyWI+q3TfMRlRY5Ql3rU++v63MWHNN9yGk5Q=="
+  "signature": "ekF3LcoAJ8KtkCuW0jJ2IHr/TilG+Zcdj6rqHEM9prf/zC8ir+9HsXNx7r1jV7ouUL3hMFoqtvrVevqWvZaoYU0x5Mvx/8n0Z+R6wfhEddxQooZxUQLz+cYXEFsD4O7m5EFQbVurg6sZxZSPBOS+ZiFeiRq6K6nVXWiA6FN42C0pqzM4sZ2fPIwmuFxyBwu/o2J7QmR4sl/6XvvIygJCQJKXaG8WmCoWhBaUk72524zqqGhSeRDTOZ2uHeFyOEphY4gWP+B9Kb/o5SxcLlezb8ERldUZ2ELHOPtoKW0GIYAAy6VhZirAh3jnzLnIVRhJkgBW6OGbtky+MT+f0Y+QAQ=="
 }

@@ -949,8 +949,9 @@
                 <button id="check-ota-btn" onclick="checkGameUpdateManual()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
                     ⬇️ Check for Game Update
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="openRateModal(true)" class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold active:scale-95 transition">⭐ Rate App</button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="shareInviteLink()" class="py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-extrabold active:scale-95 transition">📤 Share</button>
+                    <button onclick="openRateModal(true)" class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold active:scale-95 transition">⭐ Rate</button>
                     <button onclick="openPrivacyModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold active:scale-95 transition">🛡️ Privacy</button>
                 </div>
                 <div id="settings-version-badge" class="text-center text-[10px] font-bold text-slate-400 pt-1">
@@ -1040,7 +1041,7 @@
         </div>
     </div>
 
-    <!-- ==================== 11. ROCKET UNLOCK (100 COINS OR 3 ADS) MODAL ==================== -->
+    <!-- ==================== 11. ROCKET UNLOCK (100 COINS OR 1 AD) MODAL ==================== -->
     <div id="rocket-ad-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeRocketAdModal()">
         <div class="bg-white rounded-3xl w-full max-w-xs p-5 text-center shadow-2xl animate-pop">
             <div class="flex items-center justify-between mb-1">
@@ -1050,28 +1051,14 @@
             <div class="text-5xl mb-2">🚀</div>
             <h3 class="text-lg font-black text-slate-900">Unlock 1 Rocket Burst</h3>
             <p class="text-xs font-semibold text-slate-500 mt-1 mb-3">
-                Ek baar use karne ke liye <strong class="text-amber-700">100 🪙 Coins</strong> lagte hain. Agar coins kam hain, to <strong class="text-purple-700">3 Ads</strong> dekhkar use karein!
+                Ek baar use karne ke liye <strong class="text-amber-700">100 🪙 Coins</strong> lagte hain. Agar coins kam hain, to sirf <strong class="text-purple-700">1 Ad</strong> dekhkar use karein!
             </p>
             <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
                 <span class="text-[11px] font-extrabold text-amber-900">Your Gold Coins</span>
                 <span id="rocket-ad-coin-info" class="text-xs font-black text-amber-700">0 / 100 🪙</span>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-3">
-                <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-2">
-                    <span>🎬 Rewarded Ads Progress</span>
-                    <span id="rocket-ad-progress-label" class="text-purple-700">0 / 3 Ads</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-2.5">
-                    <div id="rocket-ad-progress-fill" class="h-full bg-gradient-to-r from-purple-600 to-indigo-600 transition-all" style="width:0%"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-[10px] font-extrabold">
-                    <div id="rocket-ad-step-1" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 1</div>
-                    <div id="rocket-ad-step-2" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 2</div>
-                    <div id="rocket-ad-step-3" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 3</div>
-                </div>
-            </div>
             <button id="rocket-watch-ad-btn" onclick="watchAdForRocket()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
-                🎬 Watch Ad (1 / 3)
+                🎬 Watch 1 Ad &amp; Launch 🚀
             </button>
             <button onclick="closeRocketAdModal()" class="mt-2.5 w-full py-2 text-xs font-bold text-slate-400">
                 Maybe Later
@@ -1180,7 +1167,7 @@
         let speedRushTimerId = null;
         let rocketQueueTimers = [];
         const ROCKET_COIN_COST = 100;
-        const ROCKET_ADS_REQUIRED = 3;
+        const ROCKET_ADS_REQUIRED = 1;
         let rocketModalPausedSpeedTimer = false;
         let liveTime = 0;
         let ambientMotes = [];
@@ -2182,10 +2169,12 @@
             return false;
         }
 
+        const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.arrow.aadil';
+
         function shareInviteLink() {
             AudioEngine.playClick();
             const code = getMyInviteCode();
-            const shareMsg = `🎯 Play AG ARROW PUZZLE! Clear unlimited snake-arrow mazes & compete in Weekly Leagues.\nUse my Invite Code *${code}* to claim +50 Gold Coins!\nPlay / Download: https://videolatest290-ai.github.io/Ag-arrow-puzzle-/`;
+            const shareMsg = `🎯 Play AG ARROW PUZZLE! Clear unlimited snake-arrow mazes & compete in Weekly Leagues.\nUse my Invite Code *${code}* to claim +50 Gold Coins!\nDownload on Play Store: ${PLAY_STORE_URL}`;
             dispatchNativeOrWebShare(shareMsg, 'Join AG ARROW PUZZLE!');
             if (!state.firstInviteShareDone) {
                 state.firstInviteShareDone = true;
@@ -2269,7 +2258,7 @@
                     return;
                 }
             } catch (e) {}
-            window.open('https://play.google.com/store/apps/details?id=com.arrow.aadil', '_blank');
+            window.open(PLAY_STORE_URL, '_blank');
         }
 
         function openPrivacyModal() {
@@ -2412,7 +2401,8 @@
                 const hasReady = (state.rockets || 0) > 0;
                 const hasCoins = (state.goldCoins || 0) >= ROCKET_COIN_COST;
                 const adProg = Math.min(ROCKET_ADS_REQUIRED - 1, Math.max(0, state.rocketAdProgress || 0));
-                rocketBadge.textContent = hasReady ? String(state.rockets) : (hasCoins ? String(ROCKET_COIN_COST) : `${adProg}/${ROCKET_ADS_REQUIRED}`);
+                const noCoinLabel = ROCKET_ADS_REQUIRED <= 1 ? '1 Ad' : `${adProg}/${ROCKET_ADS_REQUIRED}`;
+                rocketBadge.textContent = hasReady ? String(state.rockets) : (hasCoins ? String(ROCKET_COIN_COST) : noCoinLabel);
                 rocketBadge.classList.toggle('bg-amber-500', !hasReady && hasCoins);
                 rocketBadge.classList.toggle('bg-purple-600', hasReady || !hasCoins);
             }
@@ -3909,6 +3899,7 @@
             const type = rewardType || pendingRewardType;
             pendingRewardType = null;
             if (!earned) {
+                if (type === 'rockets') resumeSpeedTimerForRocket();
                 showToast('Reward ke liye poora ad dekhna zaroori hai!');
                 return;
             }
@@ -3939,7 +3930,7 @@
                         && (state.mode === 'speed' ? speedTimeLeft > 0 : state.hearts > 0)
                         && getRocketArrowPicks().length > 0;
                     if (isBoardActive) {
-                        showToast('🚀 3/3 Ads Complete! Rocket Launching...');
+                        showToast('🚀 Ad Complete! Rocket Launching...');
                         setTimeout(() => {
                             const g = document.getElementById('game-screen');
                             if ((state.rockets || 0) > 0 && g && !g.classList.contains('hidden') && (state.mode === 'speed' ? speedTimeLeft > 0 : state.hearts > 0)) {
@@ -3948,7 +3939,7 @@
                         }, 180);
                     } else {
                         AudioEngine.playRocket();
-                        showToast('🚀 3/3 Ads Complete! 1 Rocket Ready!');
+                        showToast('🚀 Ad Complete! 1 Rocket Ready!');
                     }
                 }
             } else if (type === 'revive') {
@@ -3983,7 +3974,9 @@
         };
 
         window.__onAndroidRewardUnavailable = function () {
+            const wasRocket = pendingRewardType === 'rockets';
             pendingRewardType = null;
+            if (wasRocket) resumeSpeedTimerForRocket();
             if (typeof navigator !== 'undefined' && navigator.onLine === false) {
                 showToast('📡 Offline hain — Rewarded Ad Internet ON karne par chalega!');
             } else {
@@ -4052,46 +4045,14 @@
             showToast('💡 Green glowing path can slide out!');
         }
 
-        function renderRocketAdModal() {
-            const coins = Math.max(0, state.goldCoins || 0);
-            const prog = Math.min(ROCKET_ADS_REQUIRED - 1, Math.max(0, state.rocketAdProgress || 0));
-            const pct = Math.round((prog / ROCKET_ADS_REQUIRED) * 100);
-            safeSetText('rocket-ad-coin-info', `${coins.toLocaleString()} / ${ROCKET_COIN_COST} 🪙`);
-            safeSetText('rocket-ad-progress-label', `${prog} / ${ROCKET_ADS_REQUIRED} Ads`);
-            const fillEl = document.getElementById('rocket-ad-progress-fill');
-            if (fillEl) fillEl.style.width = `${pct}%`;
-
-            for (let i = 1; i <= ROCKET_ADS_REQUIRED; i++) {
-                const stepEl = document.getElementById(`rocket-ad-step-${i}`);
-                if (!stepEl) continue;
-                const done = i <= prog;
-                stepEl.textContent = done ? `✓ Ad ${i}` : `Ad ${i}`;
-                stepEl.className = done
-                    ? 'py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500';
-            }
-
-            const watchBtn = document.getElementById('rocket-watch-ad-btn');
-            if (watchBtn) {
-                if (coins >= ROCKET_COIN_COST) {
-                    watchBtn.textContent = `🚀 Use ${ROCKET_COIN_COST} 🪙 Coins`;
-                } else {
-                    watchBtn.textContent = `🎬 Watch Ad (${prog + 1} / ${ROCKET_ADS_REQUIRED})`;
-                }
-            }
-        }
-
-        function openRocketAdModal() {
+        function pauseSpeedTimerForRocket() {
             if (state.mode === 'speed' && speedRushTimerId) {
                 rocketModalPausedSpeedTimer = true;
                 stopSpeedRushTimer();
             }
-            renderRocketAdModal();
-            document.getElementById('rocket-ad-modal')?.classList.remove('hidden');
         }
 
-        function closeRocketAdModal() {
-            document.getElementById('rocket-ad-modal')?.classList.add('hidden');
+        function resumeSpeedTimerForRocket() {
             if (rocketModalPausedSpeedTimer) {
                 rocketModalPausedSpeedTimer = false;
                 const gameEl = document.getElementById('game-screen');
@@ -4099,6 +4060,28 @@
                     startSpeedRushTimer();
                 }
             }
+        }
+
+        function renderRocketAdModal() {
+            const coins = Math.max(0, state.goldCoins || 0);
+            safeSetText('rocket-ad-coin-info', `${coins.toLocaleString()} / ${ROCKET_COIN_COST} 🪙`);
+            const watchBtn = document.getElementById('rocket-watch-ad-btn');
+            if (watchBtn) {
+                watchBtn.textContent = coins >= ROCKET_COIN_COST
+                    ? `🚀 Use ${ROCKET_COIN_COST} 🪙 Coins`
+                    : '🎬 Watch 1 Ad & Launch 🚀';
+            }
+        }
+
+        function openRocketAdModal() {
+            pauseSpeedTimerForRocket();
+            renderRocketAdModal();
+            document.getElementById('rocket-ad-modal')?.classList.remove('hidden');
+        }
+
+        function closeRocketAdModal() {
+            document.getElementById('rocket-ad-modal')?.classList.add('hidden');
+            resumeSpeedTimerForRocket();
         }
 
         function watchAdForRocket() {
@@ -4109,10 +4092,11 @@
                 return;
             }
             if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function') {
+                pauseSpeedTimerForRocket();
                 pendingRewardType = 'rockets';
                 window.AndroidAds.showRewardedAd('rockets');
             } else {
-                showToast(`📱 Android App mein Internet ON karke ${ROCKET_ADS_REQUIRED} Ads dekhein ya ${ROCKET_COIN_COST} 🪙 jama karein`);
+                showToast(`📱 Android App mein Internet ON karke 1 Rewarded Ad dekhein ya ${ROCKET_COIN_COST} 🪙 jama karein`);
             }
         }
 
@@ -4182,6 +4166,10 @@
                 return;
             }
 
+            if (ROCKET_ADS_REQUIRED <= 1) {
+                watchAdForRocket();
+                return;
+            }
             openRocketAdModal();
         }
 
