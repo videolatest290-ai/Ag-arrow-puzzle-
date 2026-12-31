@@ -954,7 +954,7 @@
                     <button onclick="openPrivacyModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold active:scale-95 transition">🛡️ Privacy</button>
                 </div>
                 <div id="settings-version-badge" class="text-center text-[10px] font-bold text-slate-400 pt-1">
-                    App v1.1 • Up to date
+                    App v1.2 • Up to date
                 </div>
             </div>
         </div>
@@ -5455,11 +5455,11 @@
         }
 
         function refreshVersionBadge() {
-            let label = 'App v1.1 • Built-in';
+            let label = 'App v1.2 • Built-in';
             try {
                 if (window.AndroidAds && typeof window.AndroidAds.getAppVersionInfo === 'function') {
                     const info = JSON.parse(window.AndroidAds.getAppVersionInfo());
-                    const appVer = info.appVersionName || '1.1';
+                    const appVer = info.appVersionName || '1.2';
                     if (info.isOtaActive && info.otaVersion > 0) {
                         label = `App v${appVer} • Live ${info.otaVersionName || ('#' + info.otaVersion)} (In-App)`;
                     } else {
