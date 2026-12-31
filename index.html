@@ -604,7 +604,7 @@
             </button>
             <button onclick="useRocketBurst()" class="relative w-12 h-12 rounded-full bg-white border border-slate-200 shadow-md flex items-center justify-center text-xl active:scale-90 transition">
                 🚀
-                <span id="rocket-count-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+                <span id="rocket-count-badge" class="absolute -top-1 -right-1 h-5 px-1.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold flex items-center justify-center" style="min-width:20px;">100</span>
             </button>
             <button id="ruler-toggle-btn" onclick="toggleLiningHighlight()" class="w-12 h-12 rounded-full bg-white border border-slate-200 shadow-md flex items-center justify-center text-xl active:scale-90 transition">
                 📏
@@ -1040,6 +1040,45 @@
         </div>
     </div>
 
+    <!-- ==================== 11. ROCKET UNLOCK (100 COINS OR 3 ADS) MODAL ==================== -->
+    <div id="rocket-ad-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeRocketAdModal()">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-5 text-center shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-[10px] font-extrabold">🚀 POWER-UP</span>
+                <button onclick="closeRocketAdModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+            </div>
+            <div class="text-5xl mb-2">🚀</div>
+            <h3 class="text-lg font-black text-slate-900">Unlock 1 Rocket Burst</h3>
+            <p class="text-xs font-semibold text-slate-500 mt-1 mb-3">
+                Ek baar use karne ke liye <strong class="text-amber-700">100 🪙 Coins</strong> lagte hain. Agar coins kam hain, to <strong class="text-purple-700">3 Ads</strong> dekhkar use karein!
+            </p>
+            <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+                <span class="text-[11px] font-extrabold text-amber-900">Your Gold Coins</span>
+                <span id="rocket-ad-coin-info" class="text-xs font-black text-amber-700">0 / 100 🪙</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-3">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-2">
+                    <span>🎬 Rewarded Ads Progress</span>
+                    <span id="rocket-ad-progress-label" class="text-purple-700">0 / 3 Ads</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-2.5">
+                    <div id="rocket-ad-progress-fill" class="h-full bg-gradient-to-r from-purple-600 to-indigo-600 transition-all" style="width:0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px] font-extrabold">
+                    <div id="rocket-ad-step-1" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 1</div>
+                    <div id="rocket-ad-step-2" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 2</div>
+                    <div id="rocket-ad-step-3" class="py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">Ad 3</div>
+                </div>
+            </div>
+            <button id="rocket-watch-ad-btn" onclick="watchAdForRocket()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
+                🎬 Watch Ad (1 / 3)
+            </button>
+            <button onclick="closeRocketAdModal()" class="mt-2.5 w-full py-2 text-xs font-bold text-slate-400">
+                Maybe Later
+            </button>
+        </div>
+    </div>
+
     <script>
         // ==================== 1. STATE & STORAGE ====================
         const STORAGE_KEY = 'arrow_puzzle_v5_maze';
@@ -1069,7 +1108,9 @@
             monthlyKey: '',
             periodMigratedV1: false,
             goldCoins: 0,
-            rockets: 1,
+            rockets: 0,
+            rocketAdProgress: 0,
+            rocketPricingV1: false,
             totalStars: 0,
             perfectClears: 0,
             bestSpeedRushScore: 0,
@@ -1138,6 +1179,9 @@
         let speedBoardsCleared = 0;
         let speedRushTimerId = null;
         let rocketQueueTimers = [];
+        const ROCKET_COIN_COST = 100;
+        const ROCKET_ADS_REQUIRED = 3;
+        let rocketModalPausedSpeedTimer = false;
         let liveTime = 0;
         let ambientMotes = [];
         let pendingUnlockThemeId = null;
@@ -2017,7 +2061,16 @@
                 ensurePeriodBuckets();
                 if (typeof state.vibrationEnabled !== 'boolean') state.vibrationEnabled = true;
                 if (typeof state.dailyStreak !== 'number') state.dailyStreak = 0;
-                if (typeof state.rockets !== 'number') state.rockets = 1;
+                if (typeof state.rockets !== 'number') state.rockets = 0;
+                if (typeof state.rocketAdProgress !== 'number' || state.rocketAdProgress < 0) state.rocketAdProgress = 0;
+                state.rocketAdProgress = Math.min(ROCKET_ADS_REQUIRED - 1, Math.floor(state.rocketAdProgress));
+                if (!state.rocketPricingV1) {
+                    if (state.rockets === 1 && (state.rocketsUsedTotal || 0) === 0) {
+                        state.rockets = 0;
+                    }
+                    state.rocketPricingV1 = true;
+                    saveState();
+                }
                 if (typeof state.totalStars !== 'number') state.totalStars = 0;
                 if (typeof state.perfectClears !== 'number') state.perfectClears = 0;
                 if (typeof state.bestSpeedRushScore !== 'number') state.bestSpeedRushScore = 0;
@@ -2354,7 +2407,15 @@
             const activeCount = arrows.filter(a => a.state !== 'exited').length;
             safeSetText('game-arrows-left', activeCount);
             safeSetText('hint-count-badge', state.hints);
-            safeSetText('rocket-count-badge', (state.rockets || 0) > 0 ? state.rockets : '🪙');
+            const rocketBadge = document.getElementById('rocket-count-badge');
+            if (rocketBadge) {
+                const hasReady = (state.rockets || 0) > 0;
+                const hasCoins = (state.goldCoins || 0) >= ROCKET_COIN_COST;
+                const adProg = Math.min(ROCKET_ADS_REQUIRED - 1, Math.max(0, state.rocketAdProgress || 0));
+                rocketBadge.textContent = hasReady ? String(state.rockets) : (hasCoins ? String(ROCKET_COIN_COST) : `${adProg}/${ROCKET_ADS_REQUIRED}`);
+                rocketBadge.classList.toggle('bg-amber-500', !hasReady && hasCoins);
+                rocketBadge.classList.toggle('bg-purple-600', hasReady || !hasCoins);
+            }
 
             const heartsEl = document.getElementById('hearts-container');
             if (heartsEl) {
@@ -3858,11 +3919,38 @@
                 AudioEngine.playWin();
                 showToast('🎁 +2 Bonus Hints Earned!');
             } else if (type === 'rockets') {
-                state.rockets = (state.rockets || 0) + 2;
-                saveState();
-                updateGameHUD();
-                AudioEngine.playRocket();
-                showToast('🚀 +2 Rocket Bursts Earned!');
+                const nextProg = Math.min(ROCKET_ADS_REQUIRED, Math.max(0, state.rocketAdProgress || 0) + 1);
+                if (nextProg < ROCKET_ADS_REQUIRED) {
+                    state.rocketAdProgress = nextProg;
+                    saveState();
+                    updateGameHUD();
+                    renderRocketAdModal();
+                    AudioEngine.playClick();
+                    const rem = ROCKET_ADS_REQUIRED - nextProg;
+                    showToast(`🎬 Ad ${nextProg}/${ROCKET_ADS_REQUIRED} Complete! ${rem} Ad${rem > 1 ? 's' : ''} aur dekhein 🚀`);
+                } else {
+                    state.rocketAdProgress = 0;
+                    state.rockets = (state.rockets || 0) + 1;
+                    saveState();
+                    updateGameHUD();
+                    closeRocketAdModal();
+                    const gameEl = document.getElementById('game-screen');
+                    const isBoardActive = gameEl && !gameEl.classList.contains('hidden')
+                        && (state.mode === 'speed' ? speedTimeLeft > 0 : state.hearts > 0)
+                        && getRocketArrowPicks().length > 0;
+                    if (isBoardActive) {
+                        showToast('🚀 3/3 Ads Complete! Rocket Launching...');
+                        setTimeout(() => {
+                            const g = document.getElementById('game-screen');
+                            if ((state.rockets || 0) > 0 && g && !g.classList.contains('hidden') && (state.mode === 'speed' ? speedTimeLeft > 0 : state.hearts > 0)) {
+                                useRocketBurst();
+                            }
+                        }, 180);
+                    } else {
+                        AudioEngine.playRocket();
+                        showToast('🚀 3/3 Ads Complete! 1 Rocket Ready!');
+                    }
+                }
             } else if (type === 'revive') {
                 document.getElementById('result-modal')?.classList.add('hidden');
                 state.hearts = 1;
@@ -3964,29 +4052,71 @@
             showToast('💡 Green glowing path can slide out!');
         }
 
-        function useRocketBurst() {
-            AudioEngine.playClick();
-            const activeIdle = arrows.filter(a => a.state === 'idle');
-            if (activeIdle.length === 0) return;
+        function renderRocketAdModal() {
+            const coins = Math.max(0, state.goldCoins || 0);
+            const prog = Math.min(ROCKET_ADS_REQUIRED - 1, Math.max(0, state.rocketAdProgress || 0));
+            const pct = Math.round((prog / ROCKET_ADS_REQUIRED) * 100);
+            safeSetText('rocket-ad-coin-info', `${coins.toLocaleString()} / ${ROCKET_COIN_COST} 🪙`);
+            safeSetText('rocket-ad-progress-label', `${prog} / ${ROCKET_ADS_REQUIRED} Ads`);
+            const fillEl = document.getElementById('rocket-ad-progress-fill');
+            if (fillEl) fillEl.style.width = `${pct}%`;
 
-            if ((state.rockets || 0) <= 0) {
-                if ((state.goldCoins || 0) >= 35) {
-                    state.goldCoins -= 35;
-                    state.rockets = 1;
-                    AudioEngine.playCoin();
-                    showToast('🪙 -35 Coins • 🚀 1 Rocket Ready!');
-                } else if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function') {
-                    pendingRewardType = 'rockets';
-                    window.AndroidAds.showRewardedAd('rockets');
-                    return;
-                } else {
-                    state.rockets = 1;
-                    showToast('🎁 +1 Bonus Rocket Refilled!');
-                    updateGameHUD();
-                    return;
-                }
+            for (let i = 1; i <= ROCKET_ADS_REQUIRED; i++) {
+                const stepEl = document.getElementById(`rocket-ad-step-${i}`);
+                if (!stepEl) continue;
+                const done = i <= prog;
+                stepEl.textContent = done ? `✓ Ad ${i}` : `Ad ${i}`;
+                stepEl.className = done
+                    ? 'py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500';
             }
 
+            const watchBtn = document.getElementById('rocket-watch-ad-btn');
+            if (watchBtn) {
+                if (coins >= ROCKET_COIN_COST) {
+                    watchBtn.textContent = `🚀 Use ${ROCKET_COIN_COST} 🪙 Coins`;
+                } else {
+                    watchBtn.textContent = `🎬 Watch Ad (${prog + 1} / ${ROCKET_ADS_REQUIRED})`;
+                }
+            }
+        }
+
+        function openRocketAdModal() {
+            if (state.mode === 'speed' && speedRushTimerId) {
+                rocketModalPausedSpeedTimer = true;
+                stopSpeedRushTimer();
+            }
+            renderRocketAdModal();
+            document.getElementById('rocket-ad-modal')?.classList.remove('hidden');
+        }
+
+        function closeRocketAdModal() {
+            document.getElementById('rocket-ad-modal')?.classList.add('hidden');
+            if (rocketModalPausedSpeedTimer) {
+                rocketModalPausedSpeedTimer = false;
+                const gameEl = document.getElementById('game-screen');
+                if (gameEl && !gameEl.classList.contains('hidden') && state.mode === 'speed' && speedTimeLeft > 0) {
+                    startSpeedRushTimer();
+                }
+            }
+        }
+
+        function watchAdForRocket() {
+            AudioEngine.playClick();
+            if ((state.rockets || 0) > 0 || (state.goldCoins || 0) >= ROCKET_COIN_COST) {
+                closeRocketAdModal();
+                useRocketBurst();
+                return;
+            }
+            if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function') {
+                pendingRewardType = 'rockets';
+                window.AndroidAds.showRewardedAd('rockets');
+            } else {
+                showToast(`📱 Android App mein Internet ON karke ${ROCKET_ADS_REQUIRED} Ads dekhein ya ${ROCKET_COIN_COST} 🪙 jama karein`);
+            }
+        }
+
+        function getRocketArrowPicks() {
             // Simulate peeling up to 3 clear arrows sequentially so each unlocks the next!
             const simRemoved = new Set();
             const picks = [];
@@ -4010,15 +4140,13 @@
                 simRemoved.add(candidate.id);
                 picks.push(candidate);
             }
+            return picks;
+        }
 
-            if (picks.length === 0) {
-                showToast('Abhi koi clear arrow nahi mila!');
-                return;
-            }
-
-            state.rockets = Math.max(0, (state.rockets || 1) - 1);
+        function executeRocketBurst(picks, toastMsg) {
             state.rocketsUsedTotal = (state.rocketsUsedTotal || 0) + 1;
             saveState();
+            updateHomeUI();
             updateGameHUD();
 
             picks.forEach((arr, idx) => {
@@ -4027,7 +4155,34 @@
                 }, idx * 135);
                 rocketQueueTimers.push(tid);
             });
-            showToast(`🚀 Rocket Burst! ${picks.length} Arrow${picks.length > 1 ? 's' : ''} Launched!`);
+            showToast(toastMsg);
+        }
+
+        function useRocketBurst() {
+            AudioEngine.playClick();
+            const activeIdle = arrows.filter(a => a.state === 'idle');
+            if (activeIdle.length === 0) return;
+
+            const picks = getRocketArrowPicks();
+            if (picks.length === 0) {
+                showToast('Abhi koi clear arrow nahi mila!');
+                return;
+            }
+
+            if ((state.rockets || 0) > 0) {
+                state.rockets = Math.max(0, state.rockets - 1);
+                executeRocketBurst(picks, `🚀 Rocket Burst! ${picks.length} Arrow${picks.length > 1 ? 's' : ''} Launched!`);
+                return;
+            }
+
+            if ((state.goldCoins || 0) >= ROCKET_COIN_COST) {
+                state.goldCoins -= ROCKET_COIN_COST;
+                AudioEngine.playCoin();
+                executeRocketBurst(picks, `🪙 -${ROCKET_COIN_COST} Coins • 🚀 Rocket Burst!`);
+                return;
+            }
+
+            openRocketAdModal();
         }
 
         function handleSpeedBoardCleared() {
@@ -4234,7 +4389,8 @@
         }
 
         function closeAllModals() {
-            ['event-modal', 'daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'result-modal'].forEach(id => {
+            rocketModalPausedSpeedTimer = false;
+            ['event-modal', 'daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'rocket-ad-modal', 'result-modal'].forEach(id => {
                 document.getElementById(id)?.classList.add('hidden');
             });
         }
@@ -4270,7 +4426,7 @@
         }
 
         function isAnyGameModalOpen() {
-            const ids = ['daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'result-modal', 'event-modal'];
+            const ids = ['daily-modal', 'leaderboard-modal', 'wallet-modal', 'bank-modal', 'stats-modal', 'settings-modal', 'themes-modal', 'rate-modal', 'privacy-modal', 'rocket-ad-modal', 'result-modal', 'event-modal'];
             return ids.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
