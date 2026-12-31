@@ -1054,6 +1054,7 @@
             playerName: 'Player_' + Math.floor(100 + Math.random() * 899),
             usernameLocked: false,
             level: 1,
+            speedLevel: 1,
             eventLevel: 1,
             eventKeys: 0,
             totalEventKeysEver: 0,
@@ -2273,7 +2274,7 @@
             const rankMeta = getPlayerRankMeta(state.score || 0);
             safeSetText('home-rank-badge', rankMeta.label);
             safeSetText('home-stars-display', `⭐ ${(state.totalStars || 0).toLocaleString()}`);
-            safeSetText('home-speed-best', `60s • Best: ${(state.bestSpeedRushScore || 0).toLocaleString()}`);
+            safeSetText('home-speed-best', `Lv.${state.speedLevel || 1} • Best: ${(state.bestSpeedRushScore || 0).toLocaleString()}`);
 
             const todayIso = now.toISOString().split('T')[0];
             const giftClaimed = state.dailyGiftDate === todayIso;
@@ -2374,7 +2375,7 @@
             if (fillEl) fillEl.style.width = `${pct}%`;
 
             if (state.mode === 'speed') {
-                safeSetText('board-progress-meta', `⚡ ${speedBoardsCleared} Board${speedBoardsCleared === 1 ? '' : 's'} • ${pct}%`);
+                safeSetText('board-progress-meta', `⚡ Speed Lv.${state.speedLevel || 1} • ${pct}%`);
             } else if (state.mode === 'event') {
                 const chestProg = (state.eventKeys || 0) % 3;
                 safeSetText('board-progress-meta', `🔑 ${chestProg}/3 Chest • ${pct}%`);
@@ -2414,19 +2415,24 @@
             setTimeout(() => wrap.classList.add('hidden'), 1800);
         }
 
+        function getSpeedRushDurationSec(lvlNum = 1) {
+            const lvl = Math.max(1, Number(lvlNum) || 1);
+            return Math.min(120, 60 + Math.floor((lvl - 1) / 3) * 5);
+        }
+
         function getProgressiveDifficultyConfig(lvlNum, mode = 'normal') {
             if (mode === 'speed') {
-                const step = Math.min(4, Math.floor(speedBoardsCleared / 2));
+                const lvl = Math.max(1, Number(lvlNum) || 1);
                 return {
                     tier: 'Speed',
-                    cols: 9 + step,
-                    rows: 13 + step,
-                    minLen: 2,
-                    maxLen: 4 + (step >= 2 ? 1 : 0),
-                    coverage: 0.78,
-                    turnBias: 0.45,
-                    interlockBias: 0.45,
-                    bottleneckBias: 0.25,
+                    cols: Math.min(16, 8 + Math.floor((lvl - 1) / 2)),
+                    rows: Math.min(22, 11 + Math.floor(((lvl - 1) * 4) / 6)),
+                    minLen: lvl >= 10 ? 3 : 2,
+                    maxLen: Math.min(8, 4 + Math.floor((lvl - 1) / 4)),
+                    coverage: Math.min(0.96, 0.78 + Math.min(0.18, (lvl - 1) * 0.015)),
+                    turnBias: Math.min(0.85, 0.45 + Math.min(0.4, (lvl - 1) * 0.02)),
+                    interlockBias: Math.min(0.90, 0.45 + Math.min(0.45, (lvl - 1) * 0.025)),
+                    bottleneckBias: Math.min(0.75, 0.25 + Math.min(0.5, (lvl - 1) * 0.02)),
                     showPopup: false
                 };
             }
@@ -2502,7 +2508,7 @@
             const activeFestival = mode === 'event' ? getCurrentIndianFestival() : null;
             let diagram;
             if (mode === 'speed') {
-                diagram = HANDCRAFTED_DIAGRAMS[(speedBoardsCleared + Math.floor(Math.random() * 5)) % HANDCRAFTED_DIAGRAMS.length];
+                diagram = getDiagramForLevel(lvlNum);
             } else if (mode === 'daily') {
                 diagram = HANDCRAFTED_DIAGRAMS[new Date().getDate() % HANDCRAFTED_DIAGRAMS.length];
             } else if (mode === 'event' && activeFestival) {
@@ -2519,19 +2525,21 @@
             safeSetText(
                 'game-level-title',
                 mode === 'speed'
-                    ? `Speed #${speedBoardsCleared + 1}`
+                    ? `Speed Lv.${lvlNum}`
                     : (mode === 'daily'
                         ? 'Daily Board'
                         : (mode === 'event' && activeFestival ? `${activeFestival.shortName} ${lvlNum}` : `Level ${lvlNum}`))
             );
             safeSetText('game-diagram-label', `${diagram.icon} ${diagram.name}`);
-            safeSetText('game-mode-pill', mode === 'speed' ? '⚡ 60s Rush' : (mode === 'event' && activeFestival ? `${activeFestival.icon} +${activeFestival.bonusPts}pts` : tier));
+            safeSetText('game-mode-pill', mode === 'speed' ? `⚡ ${getSpeedRushDurationSec(lvlNum)}s Rush` : (mode === 'event' && activeFestival ? `${activeFestival.icon} +${activeFestival.bonusPts}pts` : tier));
 
             const rand = mode === 'normal'
                 ? createSeededRandom(lvlNum * 2654435761 + 1013904223)
-                : (mode === 'daily'
-                    ? createSeededRandom(new Date().getFullYear() * 10000 + (new Date().getMonth() + 1) * 100 + new Date().getDate())
-                    : Math.random);
+                : (mode === 'speed'
+                    ? createSeededRandom(lvlNum * 1597334677 + 3812015801)
+                    : (mode === 'daily'
+                        ? createSeededRandom(new Date().getFullYear() * 10000 + (new Date().getMonth() + 1) * 100 + new Date().getDate())
+                        : Math.random));
 
             activeMask = Array.from({ length: rows }, () => Array(cols).fill(false));
             let activeCount = 0;
@@ -3785,10 +3793,11 @@
             }
 
             if (mode === 'speed') {
+                const spdLv = state.speedLevel || 1;
                 levelEarnedScore = 0;
-                speedTimeLeft = 60;
+                speedTimeLeft = getSpeedRushDurationSec(spdLv);
                 speedBoardsCleared = 0;
-                generateSolvableLevel(1, 'speed');
+                generateSolvableLevel(spdLv, 'speed');
                 startSpeedRushTimer();
             } else {
                 const lvlNum = mode === 'event' ? state.eventLevel : state.level;
@@ -4022,42 +4031,54 @@
         }
 
         function handleSpeedBoardCleared() {
-            speedBoardsCleared += 1;
-            levelEarnedScore += 40;
-            speedTimeLeft += 5;
-            AudioEngine.playWin();
-            triggerVibration(55);
-            spawnWinConfetti();
-            showToast(`⚡ Board #${speedBoardsCleared} Cleared! +40 pts • +5s`);
-            setTimeout(() => {
-                if (state.mode === 'speed' && speedTimeLeft > 0) {
-                    generateSolvableLevel(speedBoardsCleared + 1, 'speed');
-                }
-            }, 220);
-        }
-
-        function finishSpeedRushRun() {
             stopSpeedRushTimer();
             clearRocketTimers();
-            const runScore = levelEarnedScore;
-            const boards = speedBoardsCleared;
-            const isBest = runScore > (state.bestSpeedRushScore || 0);
-            if (isBest) state.bestSpeedRushScore = runScore;
-            const coinsEarned = boards >= 1 ? 10 : 0;
-            if (runScore > 0) addPointsToState(runScore);
-            if (coinsEarned > 0) state.goldCoins = (state.goldCoins || 0) + coinsEarned;
+            const clearedLv = state.speedLevel || 1;
+            speedBoardsCleared += 1;
+            const timeLeft = Math.max(0, speedTimeLeft);
+            const timeBonus = timeLeft * 2;
+            const arrowPts = levelEarnedScore;
+            const totalGain = arrowPts + 40 + timeBonus;
+            const isBest = totalGain > (state.bestSpeedRushScore || 0);
+            if (isBest) state.bestSpeedRushScore = totalGain;
+            addPointsToState(totalGain);
+            const coinGain = 10 * getActiveCoinMultiplier();
+            state.goldCoins = (state.goldCoins || 0) + coinGain;
+            state.speedLevel = clearedLv + 1;
             levelEarnedScore = 0;
             saveState();
             updateHomeUI();
             syncPlayerToFirebase();
             AudioEngine.playWin();
             triggerVibration(80);
-            showResultModal(true, runScore, {
-                icon: '⚡',
-                title: `Time's Up! ${boards} Board${boards === 1 ? '' : 's'}`,
-                subtitle: `${isBest && runScore > 0 ? '🏆 NEW RECORD! ' : ''}+${runScore.toLocaleString()} pts saved!`,
-                stars: boards >= 3 ? 3 : (boards >= 1 ? 2 : 1),
-                showCoins: coinsEarned > 0
+            spawnWinConfetti();
+            const stars = timeLeft >= 25 ? 3 : (timeLeft >= 10 ? 2 : 1);
+            setTimeout(() => {
+                if (document.getElementById('game-screen')?.classList.contains('hidden')) return;
+                showResultModal(true, totalGain, {
+                    icon: '⚡',
+                    title: `Speed Level ${clearedLv} Cleared!`,
+                    subtitle: `${isBest ? '🏆 NEW RECORD! ' : ''}+${arrowPts} Arrow +40 Clear +${timeBonus} Time Bonus!`,
+                    stars,
+                    coinGain,
+                    showCoins: true
+                });
+            }, 260);
+        }
+
+        function finishSpeedRushRun() {
+            stopSpeedRushTimer();
+            clearRocketTimers();
+            const currLv = state.speedLevel || 1;
+            levelEarnedScore = 0;
+            AudioEngine.playCrash();
+            triggerVibration(80);
+            showResultModal(false, 0, {
+                icon: '⏰',
+                title: `Time's Up!`,
+                subtitle: `Time khatam ho gayi — Speed Level ${currLv} dubara try karein!`,
+                stars: 0,
+                showCoins: false
             });
         }
 
@@ -4151,7 +4172,7 @@
         function showResultModal(isWin, bonus = 0, customWinMeta = null) {
             const modal = document.getElementById('result-modal');
             if (!modal) return;
-            safeSetText('result-icon', isWin ? (customWinMeta?.icon || '🎉') : '💔');
+            safeSetText('result-icon', isWin ? (customWinMeta?.icon || '🎉') : (customWinMeta?.icon || '💔'));
             const starsRow = document.getElementById('result-stars-row');
             if (starsRow) {
                 const stars = customWinMeta?.stars || 0;
@@ -4164,8 +4185,8 @@
                     starsRow.classList.add('hidden');
                 }
             }
-            safeSetText('result-title', isWin ? (customWinMeta?.title || 'Level Cleared!') : 'Out of Hearts!');
-            safeSetText('result-subtitle', isWin ? (customWinMeta?.subtitle || `Awesome! +${bonus} Arrow Points saved to your score.`) : 'Level failed — Arrow points reset! Try again.');
+            safeSetText('result-title', isWin ? (customWinMeta?.title || 'Level Cleared!') : (customWinMeta?.title || 'Out of Hearts!'));
+            safeSetText('result-subtitle', isWin ? (customWinMeta?.subtitle || `Awesome! +${bonus} Arrow Points saved to your score.`) : (customWinMeta?.subtitle || 'Level failed — Arrow points reset! Try again.'));
             safeSetText('result-total-score', `${state.score.toLocaleString()} pts`);
             const showGold = isWin && (customWinMeta?.showCoins !== false);
             const goldEl = document.getElementById('result-gold-earned');
@@ -4175,7 +4196,7 @@
                 goldEl.textContent = `+${cg} 🪙 Gold Coins Earned!${mult > 1 ? ` (${mult}x LIVE!)` : ''}`;
                 goldEl.classList.toggle('hidden', !showGold);
             }
-            safeSetText('result-action-btn', state.mode === 'speed' ? '⚡ Play Speed Rush Again' : (isWin ? 'Next Level →' : 'Try Again 🔄'));
+            safeSetText('result-action-btn', isWin ? 'Next Level →' : 'Try Again 🔄');
             const reviveBtn = document.getElementById('result-revive-btn');
             if (reviveBtn) {
                 const canShowRevive = !isWin && state.mode !== 'speed' && Boolean(window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function');
@@ -4190,10 +4211,10 @@
             document.getElementById('result-modal').classList.add('hidden');
             showInterstitialThen(() => {
                 if (state.mode === 'speed') {
+                    const spdLv = state.speedLevel || 1;
                     levelEarnedScore = 0;
-                    speedTimeLeft = 60;
-                    speedBoardsCleared = 0;
-                    generateSolvableLevel(1, 'speed');
+                    speedTimeLeft = getSpeedRushDurationSec(spdLv);
+                    generateSolvableLevel(spdLv, 'speed');
                     startSpeedRushTimer();
                 } else if (resultActionType === 'next') {
                     if (state.mode === 'daily') {
@@ -5367,6 +5388,13 @@
         function restartCurrentLevel() {
             levelEarnedScore = 0;
             closeAllModals();
+            if (state.mode === 'speed') {
+                const spdLv = state.speedLevel || 1;
+                speedTimeLeft = getSpeedRushDurationSec(spdLv);
+                generateSolvableLevel(spdLv, 'speed');
+                startSpeedRushTimer();
+                return;
+            }
             const currNum = state.mode === 'event' ? state.eventLevel : state.level;
             generateSolvableLevel(currNum, state.mode);
         }
